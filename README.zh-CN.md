@@ -1,4 +1,4 @@
-# CC Theme
+# CC Theme：Mac 上可直接使用的自定义主题与 Codex 宠物
 
 [English](README.md)
 
@@ -6,9 +6,24 @@
 
 [![CI](https://github.com/quanzhankeji/cc-theme/actions/workflows/ci.yml/badge.svg)](https://github.com/quanzhankeji/cc-theme/actions/workflows/ci.yml)
 
-CC Theme 为已支持的 macOS 桌面 AI 客户端提供开箱即用、可复现的主题包和统一主题管理。用户导入有版本的 `.cctheme`，即可通过经过验证的宿主 Adapter 应用主题并恢复原生外观，不需要再让 AI 生成主题、反复修改提示词或消耗生成 Token。
+CC Theme 为 ChatGPT Desktop 和已支持的 macOS 桌面 AI 客户端提供可直接使用的自定义主题、统一主题管理，以及兼容 Mac 客户端的已验证 Codex 宠物路径。用户导入有版本的 `.cctheme`，即可通过经过验证的宿主 Adapter 应用主题并恢复原生外观，不需要再让 AI 生成主题、反复修改提示词或消耗生成 Token。
 
 这是一个独立、非官方、开源的项目，不是提示词库、概念图库或通用 AI 主题生成器。本仓库保存 CC Theme 应用、各宿主 Adapter、共享契约和发布元数据；生产主题包由独立的 [CC Theme Themes](https://github.com/quanzhankeji/cc-theme-themes) 仓库维护并作为 Release 资产发布，主题媒体不进入本 Git 源码树。
+
+## 探索 CC Theme
+
+### 成品自定义主题
+
+- [浏览 Mac 上的 ChatGPT Desktop 自定义主题](https://cc-theme.app/zh-CN/chatgpt-desktop/themes)
+- [修复 Codex 深色模式中的文字可读性](https://cc-theme.app/zh-CN/guides/fix-unreadable-codex-dark-mode)
+- [为 ChatGPT Desktop 使用图片和视频背景](https://cc-theme.app/zh-CN/guides/safe-image-background-codex-mac)
+
+### Codex 宠物
+
+- [浏览 Mac 上的动态 Codex 宠物](https://cc-theme.app/zh-CN/codex-pets)
+- [查看 Xiaogou 的动态 Codex 宠物状态图](https://cc-theme.app/zh-CN/codex-pets/xiaogou)
+
+对于兼容的 `mac-codex` 版本，Xiaogou 可通过已签名的 CC Theme 宠物目录获取。CC Theme 会校验并安装宠物，不会修改 Codex 应用包；完成后仍需在 Codex 的外观设置中手动选择。Usagi 与 Tiko 仅是已获授权的预览资料，不是可下载的 `.ccpet` 包，也不能被宣传为可安装宠物。
 
 ## 演示视频
 
@@ -36,6 +51,14 @@ CC Theme 发布的是实际可用的声明式主题包，包括已经制作的�
 4. 用户可以在同一个 Manager 中暂停主题或恢复客户端原生外观。
 
 这里的“直接应用”有严格边界：它只表示通过兼容的 CC Theme Adapter 应用经过校验的主题包，不代表可以无条件注入任意第三方应用。
+
+## 开始使用
+
+1. 在 Apple Silicon Mac 上[下载当前 CC Theme 正式版](https://github.com/quanzhankeji/cc-theme/releases/latest)。
+2. 从上方的成品自定义主题入口选择主题，再在 CC Theme 中导入对应的有版本 `.cctheme` 包。
+3. 若已支持的 `mac-codex` 版本在已签名目录中提供 Xiaogou，可先在上方 Codex 宠物区域查看其动作状态，在 CC Theme 中下载并校验后，再于 Codex 外观设置内手动选择。
+
+主题与宠物各自具有独立的兼容性和发布边界。宠物资料或主题预览不代表所有客户端版本均已支持；应用前请查看对应页面和应用内的兼容性结果。
 
 ## 系统要求
 

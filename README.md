@@ -1,4 +1,4 @@
-# CC Theme
+# CC Theme — Ready-made custom themes and Codex pets for Mac
 
 [简体中文](README.zh-CN.md)
 
@@ -6,15 +6,24 @@ Official website: [cc-theme.app](https://cc-theme.app)
 
 [![CI](https://github.com/quanzhankeji/cc-theme/actions/workflows/ci.yml/badge.svg)](https://github.com/quanzhankeji/cc-theme/actions/workflows/ci.yml)
 
-CC Theme is an open-source macOS app for installing ready-made Codex themes in ChatGPT Desktop. It provides reproducible theme packages and unified theme management for supported macOS AI desktop clients. Import a versioned `.cctheme`, apply it through a verified host Adapter, and restore the native appearance—without asking an AI model to generate the theme, rewriting prompts, or spending generation tokens.
+CC Theme is an open-source macOS app for installing ready-made custom themes in ChatGPT Desktop and supported AI desktop clients. It provides reproducible, versioned `.cctheme` packages and a verified Codex pet path for compatible Mac clients. Import a package, apply it through a verified host Adapter, and restore the native appearance—without asking an AI model to generate the theme, rewriting prompts, or spending generation tokens.
 
 It is an independent, unofficial, open-source project—not a prompt library, concept gallery, or general-purpose AI theme generator. This repository contains the CC Theme app, host-specific Adapters, shared contracts, and release metadata. Production theme packages are maintained in the separate [CC Theme Themes](https://github.com/quanzhankeji/cc-theme-themes) registry and published as Release assets; theme media does not enter this Git source tree.
 
-## Official guides
+## Explore CC Theme
 
-- [Browse ready-made and custom ChatGPT Desktop themes](https://cc-theme.app/en/chatgpt-desktop/themes)
-- [Improve Codex dark mode readability](https://cc-theme.app/en/guides/fix-unreadable-codex-dark-mode)
+### Ready-made custom themes
+
+- [Browse custom themes for ChatGPT Desktop on Mac](https://cc-theme.app/en/chatgpt-desktop/themes)
+- [Fix unreadable text in Codex dark mode](https://cc-theme.app/en/guides/fix-unreadable-codex-dark-mode)
 - [Add an image or video background to ChatGPT Desktop](https://cc-theme.app/en/guides/safe-image-background-codex-mac)
+
+### Codex pets
+
+- [Browse animated Codex pets for Mac](https://cc-theme.app/en/codex-pets)
+- [View Xiaogou's animated Codex pet state map](https://cc-theme.app/en/codex-pets/xiaogou)
+
+Xiaogou is available through the signed CC Theme pet catalog for compatible `mac-codex` releases. CC Theme verifies and installs the pet without modifying the Codex app bundle; you choose it manually in Codex Appearance settings. Usagi and Tiko are authorized preview profiles only. They are not downloadable `.ccpet` packages and cannot be presented as installable pets.
 
 ## Demo
 
@@ -42,6 +51,14 @@ CC Theme distributes the actual declarative package—prepared assets, semantic 
 4. Pause the theme or restore the client's native appearance from the same Manager.
 
 “Apply directly” is deliberately narrow: it means applying a validated package through a compatible CC Theme Adapter. It does not mean unconditional injection into arbitrary third-party applications.
+
+## Get started
+
+1. [Download the current CC Theme release](https://github.com/quanzhankeji/cc-theme/releases/latest) for Apple Silicon Mac.
+2. Choose a ready-made custom theme from the guide above, then import its versioned `.cctheme` package in CC Theme.
+3. If your supported `mac-codex` release offers Xiaogou in the signed catalog, inspect its motion states in the Codex pets section above, download and verify it in CC Theme, then select it manually in Codex Appearance settings.
+
+Themes and pets have separate compatibility and release boundaries. A pet profile or a theme preview never implies that every client version is supported; check the linked page and the in-app compatibility result before applying it.
 
 ## System requirements
 

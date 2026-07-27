@@ -12,6 +12,15 @@ const officialGuideUrls = [
   "https://cc-theme.app/en/chatgpt-desktop/themes",
   "https://cc-theme.app/en/guides/fix-unreadable-codex-dark-mode",
   "https://cc-theme.app/en/guides/safe-image-background-codex-mac",
+  "https://cc-theme.app/en/codex-pets",
+  "https://cc-theme.app/en/codex-pets/xiaogou",
+];
+const officialChineseGuideUrls = [
+  "https://cc-theme.app/zh-CN/chatgpt-desktop/themes",
+  "https://cc-theme.app/zh-CN/guides/fix-unreadable-codex-dark-mode",
+  "https://cc-theme.app/zh-CN/guides/safe-image-background-codex-mac",
+  "https://cc-theme.app/zh-CN/codex-pets",
+  "https://cc-theme.app/zh-CN/codex-pets/xiaogou",
 ];
 const allowedReadmeHosts = new Set(["cc-theme.app", "docs.github.com", "github.com"]);
 
@@ -135,7 +144,7 @@ test("repository metadata points to the new repository and controlled official w
   }
   const readmes = [
     ["README.md", `Official website: [cc-theme.app](${officialWebsite})`, [officialWebsite, ...officialGuideUrls]],
-    ["README.zh-CN.md", `官方网站：[cc-theme.app](${officialWebsite})`, [officialWebsite]],
+    ["README.zh-CN.md", `官方网站：[cc-theme.app](${officialWebsite})`, [officialWebsite, ...officialChineseGuideUrls]],
   ];
   for (const [relative, expectedWebsiteLine, expectedOfficialUrls] of readmes) {
     const readme = await fs.readFile(path.join(root, relative), "utf8");
