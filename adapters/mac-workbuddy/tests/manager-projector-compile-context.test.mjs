@@ -59,6 +59,21 @@ assert.equal(withNullBuild.adapterId, adapterId);
 assert.equal(withNullBuild.applyAllowed, true);
 assert.equal(withNullBuild.paletteStrategy, "system");
 
+const compileOnly = await projectThemeFamilyAdapter({
+  ...structuredClone(invocation),
+  compileContext: {
+    ...invocation.compileContext,
+    detectedClientVersion: "5.2.7",
+    probeStatus: "not-run",
+    applyAllowed: false,
+    reasonCode: "current-host-surface-unverified",
+  },
+});
+assert.equal(compileOnly.applyAllowed, false,
+  "the Projector must preserve Manager runtime admission instead of promoting a compile-only result");
+assert.ok(compileOnly.diagnostics.some(({ code, severity }) =>
+  code === "current-host-surface-unverified" && severity === "error"));
+
 const withRealManagerFacts = await projectThemeFamilyAdapter({
   ...structuredClone(invocation),
   compileContext: {

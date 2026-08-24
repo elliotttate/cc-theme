@@ -23,6 +23,7 @@ done
 require_macos
 discover_workbuddy
 validate_workbuddy
+migrate_legacy_state_once
 discover_node
 /bin/mkdir -p "$STATE_DIR/themes"
 

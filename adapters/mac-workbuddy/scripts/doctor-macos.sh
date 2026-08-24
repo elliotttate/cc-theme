@@ -8,7 +8,8 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd -P)"
 require_macos
 log "macOS: ok"
 discover_workbuddy
-validate_workbuddy
+validate_workbuddy maintenance
+migrate_legacy_state_once
 log "WorkBuddy identity: ok ($EXPECTED_BUNDLE_ID, team $EXPECTED_TEAM_ID, version $WORKBUDDY_VERSION)"
 discover_node
 log "Node runtime: ok ($NODE_RUNTIME, $($NODE_RUNTIME --version))"

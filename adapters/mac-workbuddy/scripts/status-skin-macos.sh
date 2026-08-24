@@ -7,7 +7,8 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd -P)"
 
 require_macos
 discover_workbuddy
-validate_workbuddy
+validate_workbuddy maintenance
+migrate_legacy_state_once
 discover_node
 port="$(state_value port)"; port="${port:-$DEFAULT_PORT}"
 mode="$(state_value mode)"; mode="${mode:-not-installed}"

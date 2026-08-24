@@ -231,7 +231,7 @@ function immersiveSceneCapabilityState(capability, presentation) {
   return { requested: true, exact };
 }
 
-export async function projectUnifiedThemeForWorkBuddy(value, { targetProfile = null, clientVersion = null, surfaceCatalogVersion = null, compatibilityAttempt = false } = {}) {
+export async function projectUnifiedThemeForWorkBuddy(value, { targetProfile = null, clientVersion = null, surfaceCatalogVersion = null } = {}) {
   const capability = await loadAdapterCapability();
   const diagnostics = [];
   const rawTheme = plainObject(value);
@@ -506,34 +506,11 @@ export async function projectUnifiedThemeForWorkBuddy(value, { targetProfile = n
   }
   const effectiveClientVersion = clientVersion ?? legacyCompatibility?.clientVersion ?? null;
   const effectiveSurfaceVersion = surfaceCatalogVersion ?? legacyCompatibility?.surfaceCatalogVersion ?? null;
-  const numericVersion = (value) => typeof value === "string" && /^\d+(?:\.\d+){2}$/.test(value)
-    ? value.split(".").map((part) => BigInt(part))
-    : null;
-  const newerThan = (left, right) => {
-    const a = numericVersion(left);
-    const b = numericVersion(right);
-    if (!a || !b) return false;
-    for (let index = 0; index < 3; index += 1) {
-      if (a[index] !== b[index]) return a[index] > b[index];
-    }
-    return false;
-  };
   const exactClientAllowed = capability.compatibility.verifiedClientVersions.includes(effectiveClientVersion);
-  const compatibilityClientAllowed = compatibilityAttempt && capability.compatibility.verifiedClientVersions.some(
-    (verifiedVersion) => newerThan(effectiveClientVersion, verifiedVersion),
-  );
-  const clientAllowed = exactClientAllowed || compatibilityClientAllowed;
   const surfaceAllowed = effectiveSurfaceVersion === capability.catalogs.uiSurfaceCatalogVersion;
-  const applyAllowed = targetRequested && clientAllowed && surfaceAllowed && !presentationApplyBlocked;
+  const applyAllowed = targetRequested && exactClientAllowed && surfaceAllowed && !presentationApplyBlocked;
   if (!targetRequested) diagnostics.push({ severity: "error", field: "targets", decision: "unsupported", code: "target-not-requested", message: "The unified theme does not include the WorkBuddy adapter target." });
   if (!applyAllowed) diagnostics.push({ severity: "error", field: "compatibility", decision: "unsupported", code: "client-version-unsupported", message: "Compilation is deterministic, but apply is unavailable until the verified WorkBuddy client and UI Surface Catalog versions match." });
-  if (applyAllowed && compatibilityClientAllowed) diagnostics.push({
-    severity: "warning",
-    field: "compatibility",
-    decision: "approximate",
-    code: "older-adapter-runtime-probe-required",
-    message: "Projection uses the older WorkBuddy recipe; runtime role discovery must converge on the current official client before commit.",
-  });
 
   normalizeSkinTheme(output, "Projected WorkBuddy theme");
   const summary = { exact: 0, approximate: 0, unsupported: 0 };
@@ -623,11 +600,27 @@ export async function projectThemeFamilyAdapter(value) {
     targets: [ADAPTER_ID],
     ...(Object.keys(profile).length ? { targetProfiles: { [ADAPTER_ID]: clone(profile) } } : {}),
   };
-  return projectUnifiedThemeForWorkBuddy(theme, {
+  const result = await projectUnifiedThemeForWorkBuddy(theme, {
     clientVersion: context.detectedClientVersion ?? null,
     surfaceCatalogVersion: context.surfaceCatalogVersion ?? null,
-    compatibilityAttempt: context.reasonCode === "older-adapter-compatibility-attempt",
   });
+  if (context.compileAllowed !== true || context.applyAllowed !== true || context.probeStatus !== "passed") {
+    result.applyAllowed = false;
+    const code = context.reasonCode ?? (context.compileAllowed === true
+      ? "runtime-apply-unavailable"
+      : "adapter-compile-unavailable");
+    if (!result.diagnostics.some((diagnostic) => diagnostic.code === code)) {
+      result.diagnostics.push({
+        severity: "error",
+        field: "compileContext",
+        decision: "unsupported",
+        code,
+        message: "Manager admitted deterministic interpretation only; runtime apply remains unavailable.",
+      });
+      result.diagnosticSummary.unsupported += 1;
+    }
+  }
+  return result;
 }
 
 function valueFor(args, name) {

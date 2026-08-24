@@ -36,6 +36,7 @@ elapsed_ms() { "$NODE_RUNTIME" -e 'process.stdout.write(String(Math.max(0, Math.
 total_started_ms="$(now_ms)"
 validation_started_ms="$total_started_ms"
 validate_workbuddy
+migrate_legacy_state_once
 validation_finished_ms="$(now_ms)"
 /bin/mkdir -p "$STATE_DIR/themes"
 /bin/chmod 700 "$STATE_DIR" "$STATE_DIR/themes"

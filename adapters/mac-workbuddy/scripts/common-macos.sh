@@ -31,6 +31,7 @@ NODE_RUNTIME=""
 log() { printf '[workbuddy-skin] %s\n' "$*"; }
 warn() { printf '[workbuddy-skin] warning: %s\n' "$*" >&2; }
 die() { printf '[workbuddy-skin] error: %s\n' "$*" >&2; exit 1; }
+die_client_unverified() { printf '[workbuddy-skin] error: E_CLIENT_UNVERIFIED: %s\n' "$*" >&2; exit 11; }
 
 version_is_strictly_newer() {
   local host="$1" adapter="$2"
@@ -95,8 +96,6 @@ migrate_legacy_state_once() {
   /bin/chmod 600 "$migration_marker"
   log "Pre-canonical Adapter state was moved once to the canonical state directory; the live injector was paused."
 }
-
-migrate_legacy_state_once
 
 write_operation_report() {
   local output="$1" operation="$2" status="$3" code="$4" changed="$5" message="$6" details_json="{}"
@@ -246,7 +245,11 @@ discover_workbuddy() {
 }
 
 validate_workbuddy() {
-  local bundle_id executable_name signature team identifier fingerprint
+  local admission_mode="${1:-apply}" bundle_id executable_name signature team identifier fingerprint
+  case "$admission_mode" in
+    apply|maintenance) ;;
+    *) die "Unknown WorkBuddy admission mode: $admission_mode" ;;
+  esac
   bundle_id="$(plist_value "$WORKBUDDY_BUNDLE" CFBundleIdentifier)"
   [ "$bundle_id" = "$EXPECTED_BUNDLE_ID" ] || die "Unexpected WorkBuddy bundle id: ${bundle_id:-missing}"
   executable_name="$(plist_value "$WORKBUDDY_BUNDLE" CFBundleExecutable)"
@@ -256,10 +259,11 @@ validate_workbuddy() {
   WORKBUDDY_VERSION="$(plist_value "$WORKBUDDY_BUNDLE" CFBundleShortVersionString)"
   case "$EXPECTED_WORKBUDDY_VERSION" in ''|*[!0-9.]*) die "Adapter host version contract is invalid." ;; esac
   if [ "$WORKBUDDY_VERSION" != "$EXPECTED_WORKBUDDY_VERSION" ]; then
-    [ "${CC_THEME_ADAPTER_COMPATIBILITY_ATTEMPT:-0}" = "1" ] \
+    [ "$admission_mode" = "maintenance" ] \
+      && [ "${CC_THEME_ADAPTER_COMPATIBILITY_ATTEMPT:-0}" = "1" ] \
       && version_is_strictly_newer "$WORKBUDDY_VERSION" "$EXPECTED_WORKBUDDY_VERSION" \
-      || die "WorkBuddy $WORKBUDDY_VERSION is not supported by this Adapter; expected $EXPECTED_WORKBUDDY_VERSION."
-    warn "older-adapter-compatibility-attempt: runtime role discovery is required before theme state can commit."
+      || die_client_unverified "WorkBuddy $WORKBUDDY_VERSION is not supported by this Adapter; expected $EXPECTED_WORKBUDDY_VERSION."
+    warn "newer-host-maintenance-only: apply and theme-state commit remain unavailable."
   fi
   signature="$(/usr/bin/codesign -dvvv "$WORKBUDDY_BUNDLE" 2>&1)" || die "WorkBuddy code signature could not be read."
   team="$(printf '%s\n' "$signature" | /usr/bin/sed -n 's/^TeamIdentifier=//p' | /usr/bin/head -n 1)"

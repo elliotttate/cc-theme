@@ -18,8 +18,8 @@ DOM/CSS ownership 标记；它们属于 Adapter 私有 Implementation，不是�
 
 公开 `adapterVersion` 严格跟随宿主 `CFBundleShortVersionString`，当前为 `5.2.6`；精确
 `CFBundleVersion` 只保存在兼容证据与 Manager compile context。相同宿主版本下的 Adapter 修复通过
-正整数 `adapterReleaseRevision` 区分，当前为 `4`。本轮制品身份固定为
-`mac-workbuddy-5.2.6-r4-macos-arm64`，单一机器源见 `PROJECT_MANIFEST.json`。
+正整数 `adapterReleaseRevision` 区分，当前为 `5`。本轮制品身份固定为
+`mac-workbuddy-5.2.6-r5-macos-arm64`，单一机器源见 `PROJECT_MANIFEST.json`。
 
 ## 主题资产所有权
 
@@ -154,8 +154,8 @@ npm run build:source
 两个构建都读取 `contracts/adapter-release-manifest.json` 的显式白名单，不再复制整个仓库。发布合同会
 拒绝 `presets/`、`themes/`、`theme-sources/`、测试夹具、主题文档、`.cctheme` 与图片/视频媒体。
 发布 ZIP 只包含 Adapter 固定引擎、契约、Catalog、兼容证据、生命周期脚本和中性自有 UI 资源。
-当前源码包为 `mac-workbuddy-5.2.6-r4-macos-arm64.zip`，客户端包为
-`cc-theme-mac-workbuddy-5.2.6-r4-macos-arm64.zip`。当前 r4 仍是未正式发布的开发制品，prepare
+当前源码包为 `mac-workbuddy-5.2.6-r5-macos-arm64.zip`，客户端包为
+`cc-theme-mac-workbuddy-5.2.6-r5-macos-arm64.zip`。当前 r5 仍是未正式发布的开发制品，prepare
 可以原位重建并使旧摘要立即失效；首次正式发布后，同 revision 不可覆盖，后续修复必须递增
 `adapterReleaseRevision`。
 历史 staging/ZIP 属于变更前制品，已从工作区移除且永久不可发布。

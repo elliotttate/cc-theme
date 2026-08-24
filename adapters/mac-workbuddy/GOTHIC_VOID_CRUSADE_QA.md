@@ -54,7 +54,7 @@ listener on port 9342.
   `data-workbuddy-skin-role` remain native. A future surface must first obtain
   stable evidence, an owned role, a bounded consumer, and a regression before
   it can be represented as supported.
-- This source change alters the unpublished `5.2.6-r4` Adapter bytes. It must
+- This source change alters the unpublished `5.2.6-r5` Adapter bytes. It must
   receive a new qualified Adapter package/release before it can enter a
   signed Manager runtime; it must never overwrite an already published
   immutable Adapter identity.

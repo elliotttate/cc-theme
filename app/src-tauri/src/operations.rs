@@ -544,7 +544,9 @@ fn has_transport_failure(raw: &str) -> bool {
 
 fn public_failure_message(operation: ClientOperation, raw: &str) -> String {
     let lower = raw.to_ascii_lowercase();
-    if lower.contains("generation-readiness-timeout")
+    if lower.contains("e_client_unverified") {
+        "当前客户端版本未经此 Adapter 验证，主题应用保持关闭".to_string()
+    } else if lower.contains("generation-readiness-timeout")
         || lower.contains("renderer-generation handshake")
     {
         "客户端界面未在限定时间内完成主题初始化，Adapter 已安全回滚".to_string()
@@ -608,7 +610,9 @@ fn bounded_text(bytes: &[u8]) -> String {
 
 fn classify_failure(operation: ClientOperation, message: &str) -> &'static str {
     let lower = message.to_ascii_lowercase();
-    if lower.contains("generation-readiness-timeout")
+    if lower.contains("e_client_unverified") {
+        "client-unverified"
+    } else if lower.contains("generation-readiness-timeout")
         || lower.contains("renderer-generation handshake")
     {
         "renderer-readiness-timeout"
@@ -972,6 +976,19 @@ The Theme engine did not complete its bounded renderer-generation handshake."#;
         assert_eq!(
             public_failure_message(ClientOperation::Apply, raw),
             "客户端界面未在限定时间内完成主题初始化，Adapter 已安全回滚"
+        );
+    }
+
+    #[test]
+    fn unverified_adapter_host_has_a_stable_fail_closed_result() {
+        let raw = "[workbuddy-skin] error: E_CLIENT_UNVERIFIED: WorkBuddy 5.3.0 is not supported";
+        assert_eq!(
+            classify_failure(ClientOperation::Apply, raw),
+            "client-unverified"
+        );
+        assert_eq!(
+            public_failure_message(ClientOperation::Apply, raw),
+            "当前客户端版本未经此 Adapter 验证，主题应用保持关闭"
         );
     }
 

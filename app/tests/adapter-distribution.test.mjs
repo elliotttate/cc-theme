@@ -14,12 +14,12 @@ const execute = promisify(execFile);
 const expectedIdentities = new Map([
   ["mac-codex", "mac-codex-26.715.71837-r3-macos-arm64"],
   ["mac-doubao", "mac-doubao-2.19.9-r4-macos-arm64"],
-  ["mac-workbuddy", "mac-workbuddy-5.2.6-r4-macos-arm64"],
+  ["mac-workbuddy", "mac-workbuddy-5.2.6-r5-macos-arm64"],
 ]);
 const expectedRevisions = new Map([
   ["mac-codex", 3],
   ["mac-doubao", 4],
-  ["mac-workbuddy", 4],
+  ["mac-workbuddy", 5],
 ]);
 const expectedPublishedPackages = new Map([
   ["mac-codex", {
@@ -35,9 +35,9 @@ const expectedPublishedPackages = new Map([
     minimumManagerVersion: "0.2.2",
   }],
   ["mac-workbuddy", {
-    bytes: 763_027,
-    sha256: "32437f3c59579c080567a5325f08d16da1e776187db59aa89337bdcb51ee90b0",
-    manifestSha256: "a6a3cfa25345c6df8a5d1756fb8ee830e704ffb7d6f63d1df3adc325527a4d98",
+    bytes: 763_111,
+    sha256: "c77dd32eeeaf3e03d23ee828ed3cf1f567030f0dc8717aa6db9edf3b362b4d8a",
+    manifestSha256: "c36d826f48894fd8fc47dbec268750796ad219e3cbe8d6e547adf16ef5f5a730",
     minimumManagerVersion: "0.2.2",
   }],
 ]);

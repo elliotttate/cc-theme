@@ -95,7 +95,7 @@ try {
     "updated_at=2026-07-19T00:00:00Z",
     "",
   ].join("\n"), { mode: 0o600 });
-  await execFile("/bin/bash", ["-c", '. "$1"', "adapter-id-migration",
+  await execFile("/bin/bash", ["-c", '. "$1"; migrate_legacy_state_once', "adapter-id-migration",
     path.join(root, "scripts", "common-macos.sh")], { env: { ...process.env, HOME: migrationHome } });
   await assert.rejects(fs.access(legacyRoot), { code: "ENOENT" });
   assert.equal((await fs.stat(canonicalRoot)).mode & 0o077, 0);

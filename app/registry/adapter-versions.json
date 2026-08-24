@@ -50,13 +50,13 @@
       "adapterId": "mac-workbuddy",
       "current": {
         "adapterVersion": "5.2.6",
-        "adapterReleaseRevision": 4
+        "adapterReleaseRevision": 5
       },
       "releases": [
         {
           "adapterVersion": "5.2.6",
-          "adapterReleaseRevision": 4,
-          "assetIdentity": "mac-workbuddy-5.2.6-r4-macos-arm64",
+          "adapterReleaseRevision": 5,
+          "assetIdentity": "mac-workbuddy-5.2.6-r5-macos-arm64",
           "contracts": {
             "minimumManagerVersion": "0.2.2",
             "capabilityVersion": "1.0.0",

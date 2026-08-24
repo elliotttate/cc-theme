@@ -26,6 +26,12 @@ case "$theme_id" in
 esac
 [ "${#theme_id}" -le 80 ] || die "Theme id is too long."
 
+require_macos
+discover_workbuddy
+validate_workbuddy
+migrate_legacy_state_once
+discover_node
+
 themes_root="$STATE_DIR/themes"
 [ -d "$STATE_DIR" ] && [ ! -L "$STATE_DIR" ] \
   || die "The Adapter state directory is unavailable or unsafe."
@@ -41,11 +47,6 @@ themes_root_real="$(cd "$themes_root" && pwd -P)"
 source_theme_real="$(cd "$source_theme" && pwd -P)"
 [ "$(dirname "$source_theme_real")" = "$themes_root_real" ] \
   || die "Theme directory escapes the Manager library."
-
-require_macos
-discover_workbuddy
-validate_workbuddy
-discover_node
 
 runtime_root="$STATE_DIR/runtime"
 runtime_theme="$runtime_root/current"

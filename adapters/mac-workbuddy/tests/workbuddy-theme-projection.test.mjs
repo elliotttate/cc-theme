@@ -160,9 +160,10 @@ const compatibilityProjection = await projectUnifiedThemeForWorkBuddy(unifiedV2,
   clientVersion: "5.2.7",
   compatibilityAttempt: true,
 });
-assert.equal(compatibilityProjection.applyAllowed, true);
+assert.equal(compatibilityProjection.applyAllowed, false,
+  "an unverified newer host must remain compile-only even when a compatibility attempt was requested");
 assert(compatibilityProjection.diagnostics.some((item) =>
-  item.code === "older-adapter-runtime-probe-required" && item.severity === "warning"));
+  item.code === "client-version-unsupported" && item.severity === "error"));
 await assert.rejects(projectUnifiedThemeForWorkBuddy(unifiedV2, {
   ...context,
   targetProfile: profile({ paletteStrategy: "system", selector: "body" }),

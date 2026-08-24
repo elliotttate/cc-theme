@@ -16,7 +16,7 @@ canonical 目录；canonical 与旧目录同时存在时只信任 canonical，�
 公开版本轴不使用 Adapter 自有 SemVer：`adapterVersion` 必须等于受支持 WorkBuddy 的
 `CFBundleShortVersionString`，当前是 `5.2.6`。`CFBundleVersion=5.2.6` 只属于兼容证据与 Manager
 compile context；同一 ShortVersion 下的修复以 `adapterReleaseRevision=1` 起始递增。当前 macOS arm64
-资产身份为 `mac-workbuddy-5.2.6-r4-macos-arm64`，由根目录 `PROJECT_MANIFEST.json` 统一约束。
+资产身份为 `mac-workbuddy-5.2.6-r5-macos-arm64`，由根目录 `PROJECT_MANIFEST.json` 统一约束。
 
 ## Theme asset ownership
 

@@ -62,20 +62,31 @@ test("transition baseline carries the retired bundled CodeX identity without con
 });
 
 test("release baseline binds the current three Adapter identities to immutable Release assets", async () => {
-  const [baseline, registry, source] = await Promise.all([
+  const [baseline, publishedCatalog, source] = await Promise.all([
     fs.readFile(path.join(managerRoot, "config", "release-baseline.json"), "utf8").then(JSON.parse),
-    fs.readFile(path.join(managerRoot, "registry", "adapter-versions.json"), "utf8").then(JSON.parse),
+    fs.readFile(path.join(managerRoot, "registry", "catalogs", "stable", "000004.json"), "utf8").then(JSON.parse),
     fs.readFile(path.join(managerRoot, "scripts", "prepare-runtime-resources.mjs"), "utf8"),
   ]);
   assert.equal(baseline.managerVersion, "0.2.2");
   assert.equal(baseline.profile, "release-bundled-latest");
+  assert.equal(publishedCatalog.publicationStatus, "published");
+  assert.equal(publishedCatalog.sequence, 4);
   assert.equal(source.includes('"release-bundled-latest": "release-baseline.json"'), true);
+  const publishedByAdapter = new Map(publishedCatalog.adapters.map((adapter) => [adapter.adapterId, adapter.releases[0]]));
   assert.deepEqual(
     baseline.adapters.map(({ assetIdentity }) => assetIdentity),
-    registry.adapters.map(({ releases }) => releases[0].assetIdentity),
+    publishedCatalog.adapters.map(({ releases }) => releases[0].assetIdentity),
   );
   for (const adapter of baseline.adapters) {
-    assert.equal(adapter.source.releaseTag, "cc-theme-v0.2.2-adapters.1");
+    const published = publishedByAdapter.get(adapter.adapterId);
+    const publishedPackage = published.packages[0];
+    assert.equal(adapter.assetIdentity, published.assetIdentity);
+    assert.equal(adapter.source.capabilityVersion, published.contracts.capabilityVersion);
+    assert.equal(adapter.source.releaseTag, publishedPackage.releaseTag);
+    assert.equal(adapter.source.downloadUrl, publishedPackage.downloadUrl);
+    assert.equal(adapter.source.bytes, publishedPackage.bytes);
+    assert.equal(adapter.source.archiveSha256, publishedPackage.sha256);
+    assert.equal(adapter.source.manifestSha256, publishedPackage.manifestSha256);
     assert.match(adapter.source.downloadUrl, new RegExp(`/${adapter.assetIdentity.replaceAll(".", "\\.")}\\.ccadapter$`));
     assert.match(adapter.source.archiveSha256, /^[0-9a-f]{64}$/);
     assert.match(adapter.source.manifestSha256, /^[0-9a-f]{64}$/);

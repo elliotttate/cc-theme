@@ -26,8 +26,8 @@ const adapters = [
   {
     adapterId: "mac-workbuddy",
     adapterVersion: "5.2.6",
-    adapterReleaseRevision: 4,
-    assetIdentity: "mac-workbuddy-5.2.6-r4-macos-arm64",
+    adapterReleaseRevision: 5,
+    assetIdentity: "mac-workbuddy-5.2.6-r5-macos-arm64",
     capabilityVersion: "1.0.0",
   },
 ];

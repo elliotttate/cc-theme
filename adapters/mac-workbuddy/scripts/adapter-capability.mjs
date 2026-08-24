@@ -15,7 +15,7 @@ export const ADAPTER_CAPABILITY_KIND = "cc-theme.adapter-capability";
 export const TARGET_PROFILE_KIND = "cc-theme.target-profile";
 export const ADAPTER_ID = "mac-workbuddy";
 export const ADAPTER_VERSION = "5.2.6";
-export const ADAPTER_RELEASE_REVISION = 4;
+export const ADAPTER_RELEASE_REVISION = 5;
 export const ADAPTER_PLATFORM = "macos";
 export const ADAPTER_ARCHITECTURE = "arm64";
 

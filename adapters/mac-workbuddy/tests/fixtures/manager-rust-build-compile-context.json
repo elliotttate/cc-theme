@@ -3,7 +3,7 @@
   "detectedClientBuild": null,
   "surfaceCatalogId": null,
   "surfaceCatalogVersion": 2,
-  "probeStatus": "verified",
+  "probeStatus": "passed",
   "compileAllowed": true,
   "applyAllowed": true,
   "reasonCode": null,
