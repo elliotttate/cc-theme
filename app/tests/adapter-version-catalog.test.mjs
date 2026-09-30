@@ -189,20 +189,28 @@ test("catalog Schema closes every public object and keeps identity, OS, architec
   assert.equal(new RegExp(schema.$defs.package.properties.downloadUrl.pattern).test("http://releases.example/a.ccadapter"), false);
 });
 
-test("local generation publishes the qualified CodeX source and rejects a separate experimental fixture", async () => {
+test("local generation rejects the experimental CodeX source and accepts only a qualified fixture", async () => {
   const tracked = JSON.parse(await readFile(registryPath, "utf8"));
   assert.equal(tracked.adapters[0].current.adapterVersion, "26.715.71837");
   assert.equal(tracked.adapters[0].releases[0].contracts.minimumManagerVersion, "0.2.2");
 
-  const generated = await generateAdapterVersionCatalog({ workspaceRoot });
-  assert.equal(generated.adapters[0].current.adapterVersion, "26.715.71837");
-  assert.equal(generated.adapters[0].releases[0].contracts.minimumManagerVersion, "0.2.2");
-  await assert.doesNotReject(
+  await assert.rejects(
+    generateAdapterVersionCatalog({ workspaceRoot }),
+    /release qualification rejects an Adapter whose runtime apply is unavailable/,
+  );
+  await assert.rejects(
     runCli(["--workspace", workspaceRoot, "--output", registryPath, "--check"]),
+    /release qualification rejects an Adapter whose runtime apply is unavailable/,
   );
 
   await withTempDirectory(async (root) => {
-    const candidateWorkspace = path.join(root, "candidate-workspace");
+    const qualifiedWorkspace = path.join(root, "qualified-workspace");
+    await writeSyntheticWorkspace(qualifiedWorkspace);
+    const generated = await generateAdapterVersionCatalog({ workspaceRoot: qualifiedWorkspace });
+    assert.equal(generated.adapters[0].current.adapterVersion, "0.1.0");
+    assert.equal(generated.adapters[0].current.adapterReleaseRevision, 1);
+
+    const candidateWorkspace = path.join(root, "experimental-workspace");
     await writeSyntheticWorkspace(candidateWorkspace, { codexAdmissionStatus: "experimental" });
     await assert.rejects(
       generateAdapterVersionCatalog({ workspaceRoot: candidateWorkspace }),

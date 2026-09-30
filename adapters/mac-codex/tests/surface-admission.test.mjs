@@ -5,33 +5,41 @@ import { fileURLToPath } from "node:url";
 import { evaluateSurfaceAdmissionFacts } from "../scripts/surface-admission.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const catalog = JSON.parse(await fs.readFile(path.join(root, "compatibility", "chatgpt-macos", "26.715.71837", "ui-surface-catalog.json"), "utf8"));
-const visualReport = JSON.parse(await fs.readFile(path.join(root, "compatibility", "chatgpt-macos", "26.715.71837", "semantic-role-visual-report.json"), "utf8"));
+const catalog = JSON.parse(await fs.readFile(path.join(root, "compatibility", "chatgpt-macos", "26.924.22138", "ui-surface-catalog.json"), "utf8"));
+const visualReport = JSON.parse(await fs.readFile(path.join(root, "compatibility", "chatgpt-macos", "26.924.22138", "semantic-role-visual-report.json"), "utf8"));
 assert(catalog.styleEvidence.consumers["colors.text"].includes("--skin-text"));
 assert(catalog.styleEvidence.consumers["colors.muted"].includes("--skin-muted"));
 assert.match(catalog.styleEvidence.unsupportedConsumers["fonts.code"], /no verified/);
 assert.equal(catalog.surfaceTargets.find((target) => target.targetId === "target.sidebar")?.primarySelector,
-  ".app-shell-left-panel");
+  "[data-app-shell-responsive-sidebar]");
 assert.equal(visualReport.catalogId, catalog.catalogId);
 assert.equal(visualReport.client.asarSha256, catalog.bundleEvidence.asarSha256);
 assert.equal(visualReport.applyAdmission.surfaceEvidenceIsGate, true);
-assert.equal(visualReport.homeAcceptance.forbiddenAssumption, "exactly-four-demo-cards");
-assert.equal(visualReport.homeAcceptance.pass, true);
-assert.equal(visualReport.result.adapterReleaseQualificationPass, true);
+assert.equal(visualReport.result.semanticStyleEvidencePass, false);
+assert.equal(visualReport.result.adapterReleaseQualificationPass, false);
 assert.equal(visualReport.result.managerEndToEndDeferred, true);
 assert(visualReport.privacy.excluded.includes("accessible names"));
-assert.equal(catalog.admission.status, "verified");
-assert.equal(catalog.processEvidence.status, "verified");
-assert.equal(catalog.liveEvidence.captureResult, "passed");
-assert.deepEqual(catalog.liveEvidence.pendingRouteCoverage, []);
+assert.equal(catalog.admission.status, "experimental");
+assert.equal(catalog.processEvidence.status, "unverified");
+assert.equal(catalog.liveEvidence.captureResult, "not-run");
+assert(catalog.liveEvidence.pendingRouteCoverage.length > 0);
+assert.equal(catalog.admission.requiredBundleMarkers["data-browser-sidebar-webview-host-root"], undefined);
+assert.equal(catalog.admission.requiredBundleMarkers["data-app-shell-aura-tab-strip"], undefined);
 const verifiedCatalog = structuredClone(catalog);
+verifiedCatalog.admission.status = "verified";
+verifiedCatalog.processEvidence.status = "verified";
+verifiedCatalog.liveEvidence.captureResult = "passed";
+verifiedCatalog.liveEvidence.pendingRouteCoverage = [];
+verifiedCatalog.liveEvidence.landmarks = Object.fromEntries(
+  verifiedCatalog.admission.requiredLiveLandmarks.map((landmark) => [landmark, true]),
+);
 const facts = {
   bundleId: "com.openai.codex",
-  version: "26.715.71837",
-  build: "5702",
-  chromium: "150.0.7871.124",
+  version: "26.924.22138",
+  build: "11645",
+  chromium: "154.0.8037.57",
   teamId: "2DC432GLL2",
-  asarSha256: "11292b6a04d8aef36c30940b94ce3a744844dc5a52797228fbebb87f8529f102",
+  asarSha256: "d0ba973179d2f717affd39e012b64a095464a54a51c6bccb7bc6b3d2a1cfba80",
   markerCounts: structuredClone(verifiedCatalog.bundleEvidence.stableSelectorCounts),
 };
 
@@ -43,9 +51,9 @@ assert.equal(allowed.evidencePolicy, "current-host-evidence-required");
 assert.deepEqual(allowed.diagnostics, []);
 
 const newerCompatibleFacts = structuredClone(facts);
-newerCompatibleFacts.version = "26.715.80000";
-newerCompatibleFacts.build = "6000";
-newerCompatibleFacts.chromium = "151.0.8000.1";
+newerCompatibleFacts.version = "26.925.00001";
+newerCompatibleFacts.build = "11646";
+newerCompatibleFacts.chromium = "154.0.8037.58";
 newerCompatibleFacts.asarSha256 = "1".repeat(64);
 const compatibilityAttempt = evaluateSurfaceAdmissionFacts(newerCompatibleFacts, verifiedCatalog, {
   compatibilityAttempt: true,
@@ -57,11 +65,11 @@ assert(compatibilityAttempt.diagnostics.some((item) =>
   item.code === "surface-evidence-client-version-mismatch" && item.severity === "error"));
 
 const oldHostFacts = structuredClone(facts);
-oldHostFacts.version = "26.715.61943";
-oldHostFacts.build = "5628";
-oldHostFacts.asarSha256 = "7501dd25c22e090bb131fe3fe6423e5c3b21b7f275c7e45b86ebe00a68052c80";
+oldHostFacts.version = "26.803.61601";
+oldHostFacts.build = "6396";
+oldHostFacts.asarSha256 = "0".repeat(64);
 const oldHost = evaluateSurfaceAdmissionFacts(oldHostFacts, verifiedCatalog);
-assert.equal(oldHost.allowed, false, "26.715.71837-r3 must reject the stale 26.715.61943 host context");
+assert.equal(oldHost.allowed, false, "26.924.22138-r1 must reject the stale 26.803.61601 host context");
 assert(oldHost.diagnostics.some((item) => item.code === "surface-evidence-client-version-mismatch"));
 
 const previousHostFacts = structuredClone(facts);
@@ -87,7 +95,7 @@ assert.equal(evaluateSurfaceAdmissionFacts(olderHostAttempt, verifiedCatalog, {
 }).allowed, false, "a newer Adapter must never be tried on an older host");
 
 for (const [mutate, code] of [
-  [(value) => { value.version = "26.715.99999"; }, "surface-evidence-client-version-mismatch"],
+  [(value) => { value.version = "26.924.99999"; }, "surface-evidence-client-version-mismatch"],
   [(value) => { value.build = "9999"; }, "surface-evidence-client-build-mismatch"],
   [(value) => { value.asarSha256 = "0".repeat(64); }, "surface-evidence-asar-mismatch"],
   [(value) => { value.markerCounts["data-settings-panel-slug"] = 0; }, "surface-evidence-landmark-missing"],
@@ -105,6 +113,13 @@ unverified.admission.status = "experimental";
 const denied = evaluateSurfaceAdmissionFacts(facts, unverified);
 assert.equal(denied.allowed, false);
 assert(denied.diagnostics.some((item) => item.code === "surface-evidence-unverified"));
+
+const missingLiveLandmark = structuredClone(verifiedCatalog);
+missingLiveLandmark.liveEvidence.landmarks.pane = false;
+const missingLiveLandmarkResult = evaluateSurfaceAdmissionFacts(facts, missingLiveLandmark);
+assert.equal(missingLiveLandmarkResult.allowed, false);
+assert(missingLiveLandmarkResult.diagnostics.some((item) =>
+  item.code === "surface-evidence-live-landmark-missing" && item.field === "liveEvidence.landmarks.pane"));
 
 const [common, start, applying, doctor] = await Promise.all([
   "scripts/common-macos.sh", "scripts/start-skin-macos.sh", "scripts/apply-cc-theme-macos.sh", "scripts/doctor-macos.sh",

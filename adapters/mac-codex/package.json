@@ -1,13 +1,13 @@
 {
   "name": "mac-codex",
-  "version": "26.715.71837",
+  "version": "26.924.22138",
   "ccThemeAdapter": {
     "adapterId": "mac-codex",
-    "adapterVersion": "26.715.71837",
-    "adapterReleaseRevision": 3,
+    "adapterVersion": "26.924.22138",
+    "adapterReleaseRevision": 1,
     "os": "macos",
     "arch": "arm64",
-    "assetIdentity": "mac-codex-26.715.71837-r3-macos-arm64"
+    "assetIdentity": "mac-codex-26.924.22138-r1-macos-arm64"
   },
   "description": "A reversible always-latest macOS Theme Adapter for Codex Desktop backgrounds and local style authoring.",
   "keywords": [

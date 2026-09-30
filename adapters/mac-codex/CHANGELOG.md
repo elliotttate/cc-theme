@@ -1,6 +1,13 @@
 # Changelog
 
-## Mac-CodeX 26.715.71837 r3 — Unreleased
+## Mac-CodeX 26.924.22138 r1 — Experimental
+
+- Rebound the Adapter identity to signed host build 11645 and Chromium 154.0.8037.57.
+- Added paint-only candidates for the new workspace, page, header, pane, sidebar, unified tabs, Composer, toast, terminal, editor, review and Browser chrome surfaces.
+- Removed the disappeared Browser WebView portal and Aura tab-strip markers from required admission evidence.
+- Kept runtime apply and release qualification fail-closed pending macOS 15 VM evidence.
+
+## Mac-CodeX 26.715.71837 r3
 
 - Added the adapter-owned `immersive-scene-v1` presentation recipe.
 

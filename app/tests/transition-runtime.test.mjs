@@ -6,10 +6,34 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { buildAdapterPackage } from "../scripts/adapter-package.mjs";
-import { downloadTransitionPackage } from "../scripts/prepare-runtime-resources.mjs";
+import {
+  downloadTransitionPackage,
+  runtimeBuilderArguments,
+} from "../scripts/prepare-runtime-resources.mjs";
 
 const managerRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const workspaceRoot = path.dirname(managerRoot);
+
+test("source-build uses the explicit non-release assembler only for an opted-in Adapter", async () => {
+  const config = await fs.readFile(path.join(managerRoot, "config", "adapter-engines.json"), "utf8").then(JSON.parse);
+  const codex = config.adapters.find(({ adapterId }) => adapterId === "mac-codex");
+  const workbuddy = config.adapters.find(({ adapterId }) => adapterId === "mac-workbuddy");
+  assert.deepEqual(
+    runtimeBuilderArguments(codex, "/trusted/adapter-release.mjs", "/private/runtime/mac-codex"),
+    ["/trusted/adapter-release.mjs", "--source-runtime", "/private/runtime/mac-codex"],
+  );
+  assert.deepEqual(
+    runtimeBuilderArguments(workbuddy, "/trusted/adapter-release.mjs", "/private/runtime/mac-workbuddy"),
+    ["/trusted/adapter-release.mjs", "/private/runtime/mac-workbuddy"],
+  );
+  assert.throws(
+    () => runtimeBuilderArguments({
+      adapterId: "unknown",
+      source: { kind: "release-builder", assemblyMode: "arbitrary-arguments" },
+    }, "/trusted/adapter-release.mjs", "/private/runtime/unknown"),
+    /source assembly mode is invalid/,
+  );
+});
 
 async function fixture(t) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "cc-theme-transition-runtime-"));

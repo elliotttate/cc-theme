@@ -25,7 +25,11 @@ test("registry-driven compilation delegates to the active Adapter projectors", a
   assert.doesNotThrow(() => normalizeCodexTheme(result.themes["mac-codex"], "Manager Codex projection"));
   assert.doesNotThrow(() => normalizeDoubaoTheme(result.themes["mac-doubao"], "Manager Doubao projection"));
   assert.doesNotThrow(() => normalizeWorkBuddyTheme(result.themes["mac-workbuddy"], "Manager WorkBuddy projection"));
-  assert.equal(result.applyAvailability["mac-codex"].allowed, true);
+  assert.equal(result.applyAvailability["mac-codex"].allowed, false);
+  assert.equal(
+    result.diagnostics["mac-codex"].some(({ code }) => code === "adapter-runtime-apply-unavailable"),
+    true,
+  );
   assert.equal(result.applyAvailability["mac-doubao"].allowed, true);
   assert.equal(result.applyAvailability["mac-workbuddy"].allowed, true);
 });

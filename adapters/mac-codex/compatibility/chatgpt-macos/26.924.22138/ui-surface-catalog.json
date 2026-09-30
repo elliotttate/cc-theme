@@ -1,0 +1,255 @@
+{
+  "kind": "skin.ui-surface-catalog",
+  "schemaVersion": "1.0.0",
+  "catalogId": "chatgpt-macos-26.924.22138",
+  "client": {
+    "product": "Codex Desktop",
+    "bundleId": "com.openai.codex",
+    "platform": "macOS",
+    "version": "26.924.22138",
+    "build": "11645",
+    "chromium": "154.0.8037.57",
+    "rendererUrl": "app://-/index.html",
+    "capturedAt": null,
+    "captureScope": "signed application identity and packaged renderer static structure only; live VM evidence pending"
+  },
+  "admission": {
+    "status": "experimental",
+    "policy": "current-host-evidence-required",
+    "failClosed": true,
+    "requiredBundleMarkers": {
+      "data-app-shell-main-content-layout": 1,
+      "data-app-shell-main-content-top-fade": 1,
+      "data-codex-composer-root": 1,
+      "data-home-ambient-suggestions": 1,
+      "data-oai-writing-block-surface": 1,
+      "data-settings-panel-slug": 1,
+      "data-app-shell-focus-area": 1,
+      "data-app-shell-workspace-layout": 1,
+      "data-app-shell-workspace-row": 1,
+      "data-app-shell-pane-frame": 1,
+      "data-app-shell-pane-content-viewport": 1,
+      "data-app-shell-responsive-sidebar": 1,
+      "data-app-shell-unified-tab-strip": 1,
+      "data-app-shell-page-header": 1
+    },
+    "requiredLiveLandmarks": [
+      "shell",
+      "workspace",
+      "page",
+      "header",
+      "pane",
+      "sidebar",
+      "tabs",
+      "composer"
+    ]
+  },
+  "bundleEvidence": {
+    "application": "ChatGPT.app",
+    "bundleTeamId": "2DC432GLL2",
+    "executableSha256": "a45fd1410e6c07f20b6b07351fc3078b856bab4de23f30fcb90028729323b5fa",
+    "asarSha256": "d0ba973179d2f717affd39e012b64a095464a54a51c6bccb7bc6b3d2a1cfba80",
+    "stableSelectorCounts": {
+      "data-app-shell-main-content-layout": 8,
+      "data-app-shell-main-content-top-fade": 5,
+      "data-codex-composer-root": 9,
+      "data-home-ambient-suggestions": 1,
+      "data-oai-writing-block-surface": 3,
+      "data-settings-panel-slug": 3,
+      "data-app-shell-focus-area": 28,
+      "data-app-shell-workspace-layout": 22,
+      "data-app-shell-workspace-row": 1,
+      "data-app-shell-pane-frame": 3,
+      "data-app-shell-pane-content-viewport": 3,
+      "data-app-shell-responsive-sidebar": 4,
+      "data-app-shell-unified-tab-strip": 11,
+      "data-app-shell-page-header": 9
+    },
+    "removedSelectorCounts": {
+      "data-browser-sidebar-webview-host-root": 0,
+      "data-app-shell-aura-tab-strip": 0
+    }
+  },
+  "processEvidence": {
+    "bundleProcessIdentity": "com.openai.codex",
+    "listenerTransport": "loopback-cdp",
+    "listenerOwnership": "trusted-current-process-tree-required",
+    "status": "unverified",
+    "isolation": "macOS 15 VM validation pending",
+    "hostProcessUnaffected": null
+  },
+  "liveEvidence": {
+    "privacyProfile": "structural-only-v1",
+    "captureResult": "not-run",
+    "rendererHidden": null,
+    "reducedMotion": null,
+    "landmarks": {
+      "shell": false,
+      "workspace": false,
+      "page": false,
+      "header": false,
+      "pane": false,
+      "sidebar": false,
+      "tabs": false,
+      "composer": false
+    },
+    "nodesConsidered": 0,
+    "nodesCaptured": 0,
+    "truncated": false,
+    "routeCoverage": [],
+    "pendingRouteCoverage": [
+      "home",
+      "projects",
+      "conversation",
+      "composer",
+      "toast",
+      "terminal",
+      "editor",
+      "review",
+      "browser-chrome",
+      "settings"
+    ],
+    "excluded": [
+      "innerText",
+      "textContent",
+      "input values",
+      "accessible names",
+      "URL",
+      "query",
+      "hash",
+      "link targets",
+      "media sources"
+    ]
+  },
+  "styleEvidence": {
+    "styleCatalogKind": "theme.style-catalog",
+    "styleCatalogRevision": 1,
+    "targetSchema": "skin.theme",
+    "consumers": {
+      "colors.text": ["--skin-text", "bounded host primary text paint aliases"],
+      "colors.muted": ["--skin-muted", "bounded host secondary text paint aliases"],
+      "semanticColors.textStrong": ["--skin-text-strong", "bounded emphasized text roles"],
+      "semanticColors.surfaceBase": ["--skin-surface-base", "workspace/page paint roles"],
+      "semanticColors.surfaceRaised": ["--skin-surface-raised", "header/pane paint roles"],
+      "semanticColors.surfaceElevated": ["--skin-surface-elevated", "toast/menu paint roles"],
+      "semanticColors.sidebarSurface": ["--skin-sidebar-surface", "responsive sidebar paint role"],
+      "semanticColors.composerSurface": ["--skin-composer-surface", "composer paint role"]
+    },
+    "unsupportedConsumers": {
+      "fonts.code": "no verified current-host consumer",
+      "browser.portal": "new current-host browser WebView portal boundary has no live VM evidence",
+      "browser.webview.content": "embedded WebView page content remains host-owned and is never painted"
+    }
+  },
+  "surfaceTargets": [
+    {
+      "targetId": "target.workspace",
+      "primarySelector": "[data-app-shell-workspace-layout]",
+      "runtimeRole": "workspace",
+      "status": "static-candidate",
+      "policy": "paint-only application surface; preserve native geometry"
+    },
+    {
+      "targetId": "target.page",
+      "primarySelector": "[data-app-shell-main-content-layout]",
+      "runtimeRole": "page",
+      "status": "static-candidate",
+      "policy": "paint-only main page surface; preserve native geometry"
+    },
+    {
+      "targetId": "target.header",
+      "primarySelector": "[data-app-shell-page-header]",
+      "runtimeRole": "header",
+      "status": "static-candidate",
+      "policy": "paint-only header surface and dividers"
+    },
+    {
+      "targetId": "target.pane",
+      "primarySelector": "[data-app-shell-pane-frame]",
+      "runtimeRole": "pane",
+      "status": "static-candidate",
+      "policy": "paint-only pane chrome; do not change size, position or overflow"
+    },
+    {
+      "targetId": "target.sidebar",
+      "primarySelector": "[data-app-shell-responsive-sidebar]",
+      "runtimeRole": "sidebar",
+      "status": "static-candidate",
+      "policy": "paint-only responsive sidebar and selected navigation states"
+    },
+    {
+      "targetId": "target.tabs",
+      "primarySelector": "[data-app-shell-unified-tab-strip]",
+      "runtimeRole": "unified-tab-strip",
+      "status": "static-candidate",
+      "policy": "paint-only tab chrome and bounded selected, hover and focus states"
+    },
+    {
+      "targetId": "target.composer",
+      "primarySelector": "[data-codex-composer-root]",
+      "runtimeRole": "composer",
+      "status": "static-candidate",
+      "policy": "paint-only composer chrome; retain native interaction geometry"
+    },
+    {
+      "targetId": "target.settings-theme-page",
+      "primarySelector": "[data-settings-panel-slug='appearance']",
+      "ownedNavigation": "#cc-theme-settings-nav-item",
+      "ownedPanel": "#cc-theme-settings-page",
+      "ownedSelector": "#cc-theme-style-editor",
+      "runtimeRole": "theme-editor-host",
+      "adjacentReferenceSelector": "[data-settings-panel-slug='appearance']",
+      "mirroredStateAttributes": [
+        "class",
+        "style",
+        "aria-current",
+        "aria-selected",
+        "aria-disabled",
+        "data-state",
+        "tabindex"
+      ],
+      "evidencePolicy": "current-evidence-required",
+      "status": "live-evidence-pending",
+      "policy": "Engine-owned navigation and panel preserve separate ownership and complete cleanup"
+    },
+    {
+      "targetId": "target.toast",
+      "runtimeRole": "toast",
+      "status": "live-evidence-pending",
+      "policy": "bounded role-owned elevated paint only; no global role selectors"
+    },
+    {
+      "targetId": "target.xterm",
+      "primarySelector": "[data-app-shell-focus-area='bottom-panel']",
+      "runtimeRole": "xterm",
+      "status": "live-evidence-pending",
+      "policy": "paint terminal chrome without changing terminal geometry or glyph layout"
+    },
+    {
+      "targetId": "target.editor-review",
+      "runtimeRole": "editor/review",
+      "status": "live-evidence-pending",
+      "policy": "paint outer editor and review chrome only; preserve diff content patterns"
+    },
+    {
+      "targetId": "target.browser-chrome",
+      "runtimeRole": "browser-chrome",
+      "status": "unsupported-pending-live-vm",
+      "policy": "do not paint embedded WebView content or admit apply before a new bounded portal is verified"
+    }
+  ],
+  "migrationFromPreviousCatalog": {
+    "previousCatalogId": "chatgpt-macos-26.715.71837",
+    "removedRequiredMarkers": [
+      "data-browser-sidebar-webview-host-root",
+      "data-app-shell-aura-tab-strip"
+    ],
+    "strategy": "replace disappeared required markers with current packaged stable candidates, while keeping admission experimental until isolated live VM revalidation"
+  },
+  "limitations": [
+    "Static packaged renderer evidence cannot authorize runtime apply.",
+    "All new role mappings are candidates until isolated Light, Dark, auto, lifecycle and cleanup evidence completes.",
+    "Hashed asset names are evidence references and never runtime selectors.",
+    "No geometry, global role selector, host URL, command, embedded WebView content selector or private user data is part of the theme interface."
+  ]
+}

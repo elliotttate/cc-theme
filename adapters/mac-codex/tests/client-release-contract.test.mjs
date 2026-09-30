@@ -40,6 +40,14 @@ try {
   assert.ok(readme.includes(`\`${archiveName}.sha256\``));
   assert.ok(readme.includes(`\`${releaseManifest.artifacts.source}\``));
   assert.equal(readme.includes("mac-codex-installer-v0.1.0.zip"), false);
+  const capability = JSON.parse(await fs.readFile(path.join(root, "contracts/adapter-capability.json"), "utf8"));
+  if (capability.availability !== "available" || capability.runtimeApplyAvailable !== true) {
+    await assert.rejects(execFile(builder, ["--skip-tests"], {
+      env: { ...process.env, HOME: home, NODE: process.execPath },
+      maxBuffer: 1024 * 1024,
+    }), /experimental Adapter is not release-qualified/);
+    console.log("PASS: the experimental CC Theme client release is fail-closed before archive creation.");
+  } else {
   await fs.mkdir(home, { recursive: true });
   const { stdout } = await execFile(builder, ["--skip-tests"], {
     env: { ...process.env, HOME: home, NODE: process.execPath },
@@ -121,6 +129,7 @@ try {
   }
 
   console.log("PASS: the CC Theme client release uses the versioned asset name and excludes retired filenames, scripts, and MIME.");
+  }
 } finally {
   await fs.rm(temporary, { recursive: true, force: true });
 }

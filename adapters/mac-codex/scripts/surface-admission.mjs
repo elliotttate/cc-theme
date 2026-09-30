@@ -41,6 +41,16 @@ function requiredCatalogMarkers(catalog) {
   return Object.fromEntries(entries);
 }
 
+function requiredCatalogLiveLandmarks(catalog) {
+  const landmarks = catalog?.admission?.requiredLiveLandmarks;
+  if (!Array.isArray(landmarks) || !landmarks.length || landmarks.length > 64 ||
+      new Set(landmarks).size !== landmarks.length ||
+      landmarks.some((landmark) => typeof landmark !== "string" || !/^[a-z][a-z0-9-]{1,79}$/.test(landmark))) {
+    throw new Error("Surface Catalog has no bounded requiredLiveLandmarks list");
+  }
+  return landmarks;
+}
+
 function numericVersion(value) {
   if (typeof value !== "string" || !/^\d+(?:\.\d+){2}$/.test(value)) return null;
   return value.split(".").map((part) => BigInt(part));
@@ -93,6 +103,21 @@ export function evaluateSurfaceAdmissionFacts(facts, catalog, { compatibilityAtt
   }
   if (catalog?.liveEvidence?.captureResult !== "passed" || (catalog?.liveEvidence?.pendingRouteCoverage?.length ?? 0) !== 0) {
     deny("surface-evidence-live-unverified", "liveEvidence.captureResult", "The current privacy-preserving route evidence has not completed.");
+  }
+  let requiredLiveLandmarks = [];
+  try {
+    requiredLiveLandmarks = requiredCatalogLiveLandmarks(catalog);
+  } catch (error) {
+    deny("surface-evidence-invalid", "catalog.admission.requiredLiveLandmarks", error.message);
+  }
+  for (const landmark of requiredLiveLandmarks) {
+    if (catalog?.liveEvidence?.landmarks?.[landmark] !== true) {
+      deny(
+        "surface-evidence-live-landmark-missing",
+        `liveEvidence.landmarks.${landmark}`,
+        `Required live structural landmark ${landmark} has not been verified.`,
+      );
+    }
   }
   let required = {};
   try {

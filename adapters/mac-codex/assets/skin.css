@@ -249,15 +249,6 @@ html.cc-theme:is([data-skin-video="enabled"], [data-skin-background-mode]) body 
   isolation: isolate;
 }
 
-/* Electron mounts Browser guest views in a fixed direct-body portal instead
-   of inside the React app mount. Keep that native portal above the raised app
-   mount; otherwise a loaded webview remains interactive but paints behind the
-   conversation surface. */
-html.cc-theme[data-skin-theme-bridge]:is([data-skin-video="enabled"], [data-skin-background-mode])
-body > [data-browser-sidebar-webview-host-root] {
-  z-index: 2 !important;
-}
-
 #cc-theme-video-toggle-wrapper {
   display: flex;
   flex: 0 0 auto;
@@ -1450,6 +1441,107 @@ html.cc-theme[data-skin-theme-bridge] body {
   background: var(--skin-active-art, var(--skin-art)) var(--skin-art-position) / cover fixed no-repeat !important;
 }
 
+/* Codex 26.924 bounded host roles. These rules deliberately change paint
+   only: native workspace, pane, tab, editor and Browser geometry remains
+   owned by the host. Embedded Browser WebView content is never selected. */
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="workspace"] {
+  color: var(--skin-text) !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="page"] {
+  color: var(--skin-text) !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="header"] {
+  color: var(--skin-text-strong) !important;
+  background-color: var(--skin-header-surface) !important;
+  border-color: var(--skin-border-subtle) !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="pane"] {
+  color: var(--skin-text) !important;
+  background-color: var(--skin-surface-base) !important;
+  border-color: var(--skin-border-subtle) !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="sidebar"] {
+  color: var(--skin-text) !important;
+  background-color: var(--skin-sidebar-surface) !important;
+  border-color: var(--skin-border-subtle) !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="unified-tab-strip"] {
+  color: var(--skin-text) !important;
+  background-color: var(--skin-header-surface) !important;
+  border-color: var(--skin-border-subtle) !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="unified-tab"] {
+  color: var(--skin-muted) !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="composer"] {
+  color: var(--skin-text) !important;
+  background-color: var(--skin-composer-surface) !important;
+  border-color: var(--skin-border-default) !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="toast-region"] {
+  color: var(--skin-text) !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="toast"] {
+  color: var(--skin-text) !important;
+  background-color: var(--skin-surface-elevated) !important;
+  border-color: var(--skin-border-default) !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .48) !important;
+  backdrop-filter: blur(var(--skin-backdrop-blur)) saturate(var(--skin-backdrop-saturation)) !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="xterm"] {
+  color: var(--skin-text) !important;
+  background-color: var(--skin-surface-code) !important;
+  border-color: var(--skin-border-default) !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="editor"] {
+  color: var(--skin-text) !important;
+  background-color: var(--skin-surface-code) !important;
+  border-color: var(--skin-border-default) !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="review"] {
+  color: var(--skin-text) !important;
+  background-color: var(--skin-surface-base) !important;
+  border-color: var(--skin-border-default) !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="browser-chrome"] {
+  color: var(--skin-text) !important;
+  background-color: var(--skin-surface-raised) !important;
+  border-color: var(--skin-border-default) !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="unified-tab"]:is([aria-selected="true"], [data-state="active"]) {
+  color: var(--skin-text-strong) !important;
+  background-color: var(--skin-selected-surface) !important;
+  border-color: var(--skin-border-default) !important;
+}
+
+html.cc-theme[data-skin-theme-bridge] [data-skin-host-role="unified-tab"]:hover {
+  color: var(--skin-text-strong) !important;
+  background-color: var(--skin-hover-surface) !important;
+  border-color: var(--skin-border-default) !important;
+}
+
 /* Native app-mount wrappers often carry an opaque white or black utility
    background. They are layout containers, not reading surfaces, so clear
    only these outer layers and let the translucent semantic panels below
@@ -1938,13 +2030,7 @@ html.cc-theme[data-skin-theme-bridge] [data-skin-role="model-picker"][data-state
 
 html.cc-theme[data-skin-theme-bridge] :where(
   [data-skin-role="overlay-surface"],
-  [data-skin-role="model-picker-popup"],
-  [role="menu"],
-  [role="listbox"],
-  [role="dialog"],
-  [role="tooltip"],
-  [role="status"],
-  [role="alert"]
+  [data-skin-role="model-picker-popup"]
 ) {
   color: var(--skin-text) !important;
   border-color: var(--skin-border-default) !important;
@@ -1988,6 +2074,9 @@ html.cc-theme[data-skin-theme-bridge]:is([data-skin-video="enabled"], [data-skin
 }
 
 html.cc-theme[data-skin-theme-bridge] :where(
+  [data-skin-role="overlay-surface"],
+  [data-skin-role="model-picker-popup"]
+) :where(
   [role="menuitem"],
   [role="menuitemcheckbox"],
   [role="menuitemradio"],
@@ -2000,6 +2089,9 @@ html.cc-theme[data-skin-theme-bridge] :where(
 }
 
 html.cc-theme[data-skin-theme-bridge] :where(
+  [data-skin-role="overlay-surface"],
+  [data-skin-role="model-picker-popup"]
+) :where(
   [role="menuitem"][aria-selected="true"],
   [role="menuitemcheckbox"][aria-checked="true"],
   [role="menuitemradio"][aria-checked="true"],
@@ -2012,7 +2104,6 @@ html.cc-theme[data-skin-theme-bridge] :where(
   box-shadow: inset 3px 0 var(--skin-focus-ring) !important;
 }
 
-html.cc-theme[data-skin-theme-bridge] [role="slider"],
 html.cc-theme[data-skin-theme-bridge] [data-skin-role="model-power-slider"] {
   accent-color: var(--skin-focus-ring) !important;
   color: var(--skin-focus-ring) !important;

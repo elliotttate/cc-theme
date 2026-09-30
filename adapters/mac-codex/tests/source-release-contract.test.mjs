@@ -29,6 +29,12 @@ async function build(copy) {
 }
 
 try {
+  const capability = JSON.parse(await fs.readFile(path.join(root, "contracts/adapter-capability.json"), "utf8"));
+  if (capability.availability !== "available" || capability.runtimeApplyAvailable !== true) {
+    const experimentalRoot = await cleanCopy("experimental-source");
+    await assert.rejects(build(experimentalRoot), /experimental Adapter is not release-qualified/);
+    console.log("PASS: the experimental Adapter cannot produce a source release artifact.");
+  } else {
   const [firstRoot, secondRoot] = await Promise.all([
     cleanCopy("source-a"),
     cleanCopy("source-b"),
@@ -56,6 +62,7 @@ try {
     "source ZIP must exactly match the one machine-readable Adapter release manifest");
 
   console.log("PASS: source release artifacts are canonical, deterministic, and immutable per release revision.");
+  }
 } finally {
   await fs.rm(temporary, { recursive: true, force: true });
 }

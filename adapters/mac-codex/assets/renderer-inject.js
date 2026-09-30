@@ -35,6 +35,7 @@
   const SHELL_ATTR = "data-skin-shell";
   const HOME_LAYOUT_ATTR = "data-skin-home-layout";
   const SURFACE_CONTEXT_ATTR = "data-skin-surface-context";
+  const HOST_ROLE_ATTR = "data-skin-host-role";
   const VIDEO_ATTR = "data-skin-video";
   const VIDEO_PLAYBACK_ATTR = "data-skin-video-playback";
   const VIDEO_POSTER_ATTR = "data-skin-video-poster";
@@ -481,6 +482,7 @@
     ownedAppMount?.removeAttribute(APP_MOUNT_ATTR);
     document.querySelectorAll("[data-skin-marker]").forEach((node) => {
       node.removeAttribute("data-skin-role");
+      node.removeAttribute(HOST_ROLE_ATTR);
       node.removeAttribute("data-skin-marker");
       node.removeAttribute("data-skin-overlay-kind");
       node.removeAttribute("data-skin-card-index");
@@ -2991,6 +2993,7 @@
       root.removeAttribute("data-skin-route");
       document.querySelectorAll("[data-skin-marker]").forEach((node) => {
         node.removeAttribute("data-skin-role");
+        node.removeAttribute(HOST_ROLE_ATTR);
         node.removeAttribute("data-skin-marker");
         node.removeAttribute("data-skin-overlay-kind");
       });
@@ -3040,6 +3043,33 @@
         if (node.getAttribute("data-skin-role") !== role) node.setAttribute("data-skin-role", role);
         if (node.getAttribute("data-skin-marker") !== VERSION) node.setAttribute("data-skin-marker", VERSION);
       };
+      const previousHostRoleNodes = new Set(document.querySelectorAll(`[${HOST_ROLE_ATTR}]`));
+      const currentHostRoleNodes = new Set();
+      const hostMark = (node, role) => {
+        if (!node) return;
+        currentHostRoleNodes.add(node);
+        if (node.getAttribute(HOST_ROLE_ATTR) !== role) node.setAttribute(HOST_ROLE_ATTR, role);
+        if (node.getAttribute("data-skin-marker") !== VERSION) node.setAttribute("data-skin-marker", VERSION);
+      };
+      for (const node of document.querySelectorAll("[data-app-shell-workspace-layout]")) hostMark(node, "workspace");
+      for (const node of document.querySelectorAll("[data-app-shell-main-content-layout]")) hostMark(node, "page");
+      for (const node of document.querySelectorAll("[data-app-shell-page-header]")) hostMark(node, "header");
+      for (const node of document.querySelectorAll("[data-app-shell-pane-frame]")) hostMark(node, "pane");
+      for (const node of document.querySelectorAll("[data-app-shell-responsive-sidebar]")) hostMark(node, "sidebar");
+      for (const node of document.querySelectorAll("[data-app-shell-unified-tab-strip]")) hostMark(node, "unified-tab-strip");
+      for (const node of document.querySelectorAll("[data-app-shell-tab-controller]")) hostMark(node, "unified-tab");
+      for (const node of document.querySelectorAll("[data-codex-composer-root]")) hostMark(node, "composer");
+      for (const node of document.querySelectorAll("[data-sonner-toaster]")) hostMark(node, "toast-region");
+      for (const node of document.querySelectorAll("[data-sonner-toast]")) hostMark(node, "toast");
+      for (const node of document.querySelectorAll("[data-codex-terminal][data-codex-xterm]")) hostMark(node, "xterm");
+      for (const node of document.querySelectorAll("[data-pierre-editor-surface]")) hostMark(node, "editor");
+      for (const node of document.querySelectorAll("[data-inline-file-diff-review-viewport]")) hostMark(node, "review");
+      for (const node of document.querySelectorAll("[data-browser-sidebar-toolbar]")) hostMark(node, "browser-chrome");
+      for (const node of previousHostRoleNodes) {
+        if (currentHostRoleNodes.has(node)) continue;
+        node.removeAttribute(HOST_ROLE_ATTR);
+        if (!node.hasAttribute("data-skin-role")) node.removeAttribute("data-skin-marker");
+      }
       const settingsRouteItem = document.querySelector(".app-shell-left-panel [data-settings-panel-slug]") ||
         document.querySelector("[data-settings-panel-slug]");
       const previousHomeNodes = new Set(document.querySelectorAll('[data-skin-role^="home-"]'));
@@ -3132,13 +3162,13 @@
           ["dialog", "menu", "listbox"].includes(button.getAttribute("aria-haspopup"))
         )) : null;
       mark(modelTrigger, "model-picker");
-      for (const overlay of document.querySelectorAll('[role="menu"], [role="listbox"], [role="dialog"], [role="tooltip"], [role="status"], [role="alert"]')) {
+      for (const overlay of document.querySelectorAll("[data-composer-overlay-floating-ui], [data-browser-comment-editor-surface], [data-sonner-toast]")) {
         mark(overlay, "overlay-surface");
-        overlay.setAttribute("data-skin-overlay-kind", overlay.getAttribute("role"));
+        overlay.setAttribute("data-skin-overlay-kind", "bounded-host-surface");
       }
       const controlledId = modelTrigger?.getAttribute("aria-controls");
       if (controlledId) mark(document.getElementById(controlledId), "model-picker-popup");
-      for (const slider of document.querySelectorAll('[role="slider"]')) mark(slider, "model-power-slider");
+      for (const slider of composerScope?.querySelectorAll('[role="slider"]') || []) mark(slider, "model-power-slider");
 
       // ChatGPT's response-start indicator is a compact live status whose
       // only visible child is a pulsing circular dot. The generic overlay
@@ -3149,7 +3179,7 @@
         document.querySelectorAll('[data-skin-role="response-waiting-indicator"]'),
       );
       const currentResponseWaitingNodes = new Set();
-      for (const status of document.querySelectorAll('[role="status"][aria-busy="true"]')) {
+      for (const status of mainContentViewport?.querySelectorAll('[role="status"][aria-busy="true"]') || []) {
         const screenReaderLabel = status.querySelector(':scope > .sr-only');
         const pulse = status.querySelector(':scope > [aria-hidden="true"]');
         if (status.tagName !== "SPAN" || !screenReaderLabel || !pulse) continue;
@@ -3190,15 +3220,16 @@
         const label = button.getAttribute("aria-label") || "";
         return label.startsWith("Jump to user message ") || label.startsWith("跳转到用户消息");
       };
-      const historyRail = [...document.querySelectorAll("nav")].find((nav) =>
+      const historyRail = [...(mainContentViewport?.querySelectorAll("nav") || [])].find((nav) =>
         [...nav.querySelectorAll("button[aria-label]")].filter(isHistoryJumpButton).length >= 2) || null;
       const historyRailRect = historyRail?.getBoundingClientRect();
       if (historyRailRect?.width > 0 && historyRailRect.height > 0) {
-        for (const tooltip of document.querySelectorAll('[role="tooltip"][data-side="right"]')) {
+        for (const preview of document.querySelectorAll('[data-thread-user-message-navigation-tooltip-preview]')) {
+          const tooltip = preview.closest('[role="tooltip"]') || preview;
           const tooltipRect = tooltip.getBoundingClientRect();
           if (tooltipRect.width < 240 || tooltipRect.width > 720 || tooltipRect.height < 60 ||
               tooltipRect.left < historyRailRect.left || tooltipRect.left > historyRailRect.right + 24) continue;
-          const previewCard = [...tooltip.querySelectorAll("div")].find((node) => {
+          const previewCard = preview.matches("div") ? preview : [...preview.querySelectorAll("div")].find((node) => {
             const rect = node.getBoundingClientRect();
             const style = getComputedStyle(node);
             return rect.width >= tooltipRect.width * .9 && rect.height >= tooltipRect.height * .9 &&
@@ -3637,6 +3668,7 @@
   );
   const isResponseWaitingSignal = (status) => status instanceof Element &&
     status.matches('[role="status"][aria-busy="true"]') &&
+    Boolean(status.closest('[data-app-shell-main-content-layout]')) &&
     Boolean(status.querySelector(':scope > .sr-only')) &&
     Boolean(status.querySelector(':scope > [aria-hidden="true"]'));
   const containsResponseWaitingSignal = (node) => {

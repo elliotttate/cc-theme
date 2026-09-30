@@ -24,21 +24,22 @@ assert.equal(capability.revision, 2);
 assert.equal(capability.capabilityVersion, "2.0.0");
 assert.equal(capability.adapterId, "mac-codex");
 assert.equal(capability.adapterVersion, adapterVersion);
-assert.equal(capability.adapterReleaseRevision, 3);
+assert.equal(capability.adapterReleaseRevision, 1);
 assert.deepEqual(capability.releaseTarget, {
   os: "macos",
   arch: "arm64",
-  assetIdentity: `mac-codex-${adapterVersion}-r3-macos-arm64`,
+  assetIdentity: `mac-codex-${adapterVersion}-r1-macos-arm64`,
 });
-assert.equal(capability.availability, "available");
-assert.equal(capability.runtimeApplyAvailable, true);
+assert.equal(capability.availability, "experimental");
+assert.equal(capability.runtimeApplyAvailable, false);
 assert.equal(capability.compatibility.clientVersionPolicy, "always-latest");
 assert.equal(capability.compatibility.surfaceEvidenceIsGate, true);
-assert.equal(capability.compatibility.currentEvidence.clientVersion, "26.715.71837");
-assert.equal(capability.compatibility.currentEvidence.clientBuild, "5702");
-assert.equal(capability.compatibility.currentEvidence.surfaceCatalogId, "chatgpt-macos-26.715.71837");
+assert.equal(capability.compatibility.currentEvidence.clientVersion, "26.924.22138");
+assert.equal(capability.compatibility.currentEvidence.clientBuild, "11645");
+assert.equal(capability.compatibility.currentEvidence.surfaceCatalogId, "chatgpt-macos-26.924.22138");
 assert.equal(capability.compatibility.currentEvidence.surfaceCatalogVersion, 1);
-assert.equal(capability.semanticContractStatus, "blocked-pending-manager-cross-validation");
+assert.equal(capability.compatibility.currentEvidence.verifiedAt, null);
+assert.equal(capability.semanticContractStatus, "experimental-pending-live-surface-qa");
 const immersiveScene = capability.presentationProfiles["immersive-scene-v1"]?.sceneSemantics;
 assert.equal(immersiveScene?.scope, "presentation-scene");
 assert.deepEqual(Object.keys(immersiveScene?.surfaces ?? {}).sort(), [
@@ -237,9 +238,9 @@ function managerInvocation(overrides = {}) {
       "mac-codex": { kind: "cc-theme.target-profile", adapterId: "mac-codex", revision: 1, copy: { tagline: "omit" }, appearance: { videoPosition: { xPercent: 70, yPercent: 20 } } },
     },
     compileContext: {
-      detectedClientVersion: "26.715.71837",
-      detectedClientBuild: "5702",
-      surfaceCatalogId: "chatgpt-macos-26.715.71837",
+      detectedClientVersion: "26.924.22138",
+      detectedClientBuild: "11645",
+      surfaceCatalogId: "chatgpt-macos-26.924.22138",
       surfaceCatalogVersion: 1,
       probeStatus: "passed",
       compileAllowed: true,
@@ -254,7 +255,8 @@ function managerInvocation(overrides = {}) {
 
 const projected = await projectThemeFamilyAdapter(managerInvocation());
 assert.equal(projected.status, "success");
-assert.equal(projected.applyAllowed, true);
+assert.equal(projected.applyAllowed, false);
+assert(projected.diagnostics.some((item) => item.code === "adapter-runtime-apply-unavailable"));
 assert.deepEqual(projected.targetTheme.colors, { text: "#E9EEF7", muted: "#AAB5C5" });
 assert.equal(projected.targetTheme.appearance.backgroundVideoPosterMode, "image");
 assert.deepEqual(projected.targetTheme.appearance.backgroundPosition, { xPercent: 40, yPercent: 50 });

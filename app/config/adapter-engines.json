@@ -9,6 +9,7 @@
       "normalizerExport": "normalizeSkinTheme",
       "source": {
         "kind": "release-builder",
+        "assemblyMode": "source-runtime",
         "workspaceModule": "adapters/mac-codex/scripts/adapter-release.mjs",
         "releaseManifest": "adapters/mac-codex/contracts/adapter-release-manifest.json"
       }
@@ -20,6 +21,7 @@
       "normalizerExport": "normalizeSkinTheme",
       "source": {
         "kind": "release-builder",
+        "assemblyMode": "release",
         "workspaceModule": "adapters/mac-doubao/scripts/adapter-release.mjs",
         "releaseManifest": "adapters/mac-doubao/contracts/adapter-release-manifest.json"
       }
@@ -31,6 +33,7 @@
       "normalizerExport": "normalizeSkinTheme",
       "source": {
         "kind": "release-builder",
+        "assemblyMode": "release",
         "workspaceModule": "adapters/mac-workbuddy/scripts/adapter-release.mjs",
         "releaseManifest": "adapters/mac-workbuddy/contracts/adapter-release-manifest.json"
       }

@@ -57,7 +57,7 @@ token 变化合并到当前记录；不同 token 同时修改会保留两边，�
 
 ## Apply / Restore 边界
 
-Capability 声明 `runtimeApplyAvailable=true`，但实际 apply 仍必须经过官方应用签名、当前
+Capability 当前声明 `runtimeApplyAvailable=false`；完成 macOS 15 虚拟机验证后仍须经过官方应用签名、当前
 客户端 Surface Catalog、对应 ASAR 结构标记、回环 CDP、目标 Theme 白名单和注入后自有
 节点验证。`always-latest` 只表示项目面向用户当前安装的最新版，不是沿用旧版成功证据的
 豁免：版本、build、Chromium 或 ASAR 变化会使旧证据失效，缺少新证据时 apply fail closed。
@@ -67,8 +67,10 @@ Manager 的 compile context 必须同时携带精确的 `detectedClientVersion`�
 颜色别名、标题/正文消费、表面、背景位置和 Reduced Motion 状态，而不是仅凭注入容器存在。
 restore 只清除 Adapter 自有节点、变量和运行状态，不修改官方应用、`app.asar` 或签名。
 
-当前 `26.715.71837 / build 5702` 的隐私化语义角色与视觉消费结果保存在
-`compatibility/chatgpt-macos/26.715.71837/semantic-role-visual-report.json`。报告明确把移动背景
+当前 `26.924.22138 / build 11645` 的静态候选语义角色保存在
+`compatibility/chatgpt-macos/26.924.22138/semantic-role-visual-report.json`。该报告明确保持
+`experimental`、`runtimeApplyAvailable=false`，直到 macOS 15 虚拟机完成隐私化动态 Surface 验证。
+报告把移动背景
 Home 的验收定义为“保留当前原生布局且 Home 根节点、标题、Composer 可见”，不再要求旧 Demo
 固定出现四张建议卡。报告只记录结构、几何、状态和必要计算样式，不记录任何页面文案、账户、
 对话、输入、accessible name、URL 或媒体来源。

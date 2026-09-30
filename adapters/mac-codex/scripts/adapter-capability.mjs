@@ -601,6 +601,13 @@ function compileAdmission(capability, context) {
   const deny = (code, field, message) => diagnostics.push({
     code, field, decision: "unsupported", severity: "error", message,
   });
+  if (capability.availability !== "available" || capability.runtimeApplyAvailable !== true) {
+    deny(
+      "adapter-runtime-apply-unavailable",
+      "capability.runtimeApplyAvailable",
+      "This experimental Adapter has not completed current-host live Surface qualification.",
+    );
+  }
   if (context.compileAllowed !== true) deny("adapter-compile-context-denied", "compileContext.compileAllowed", "The Manager compile context did not admit this Adapter compilation.");
   if (context.applyAllowed !== true) deny("adapter-apply-context-denied", "compileContext.applyAllowed", "The Manager compile context did not admit runtime application.");
   if (context.detectedClientVersion !== expected.clientVersion) {

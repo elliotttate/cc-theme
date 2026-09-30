@@ -1,0 +1,96 @@
+{
+  "kind": "skin.semantic-role-visual-report",
+  "schemaVersion": "1.0.0",
+  "adapterId": "mac-codex",
+  "catalogId": "chatgpt-macos-26.924.22138",
+  "capturedAt": null,
+  "status": "experimental-static-evidence-only",
+  "client": {
+    "product": "Codex Desktop",
+    "version": "26.924.22138",
+    "build": "11645",
+    "chromium": "154.0.8037.57",
+    "bundleTeamId": "2DC432GLL2",
+    "executableSha256": "a45fd1410e6c07f20b6b07351fc3078b856bab4de23f30fcb90028729323b5fa",
+    "asarSha256": "d0ba973179d2f717affd39e012b64a095464a54a51c6bccb7bc6b3d2a1cfba80"
+  },
+  "privacy": {
+    "profile": "structural-computed-style-only-v1",
+    "excluded": [
+      "innerText",
+      "textContent",
+      "input values",
+      "accessible names",
+      "URL",
+      "query",
+      "hash",
+      "link targets",
+      "media sources"
+    ]
+  },
+  "applyAdmission": {
+    "allowed": false,
+    "policy": "official-signature-plus-current-surface-evidence-plus-live-adapter-verification",
+    "surfaceEvidenceIsGate": true,
+    "diagnostics": [
+      "surface-evidence-unverified",
+      "surface-evidence-process-unverified",
+      "surface-evidence-live-unverified"
+    ]
+  },
+  "semanticRoles": {
+    "workspace": { "status": "static-candidate", "pass": false },
+    "page": { "status": "static-candidate", "pass": false },
+    "header": { "status": "static-candidate", "pass": false },
+    "pane": { "status": "static-candidate", "pass": false },
+    "sidebar": { "status": "static-candidate", "pass": false },
+    "tabs": { "status": "static-candidate", "pass": false },
+    "composer": { "status": "static-candidate", "pass": false },
+    "toast": { "status": "not-tested", "pass": false },
+    "xterm": { "status": "not-tested", "pass": false },
+    "editor": { "status": "not-tested", "pass": false },
+    "review": { "status": "not-tested", "pass": false },
+    "browserChrome": { "status": "unsupported-pending-live-vm", "pass": false }
+  },
+  "lifecycle": {
+    "surfaceAdmission": "blocked-pending-isolated-vm",
+    "payloadPreflight": "not-run",
+    "processAndListenerGuard": "not-run",
+    "generationSingleFlight": "not-run",
+    "pauseRestoreCleanup": "not-run",
+    "managerRemoteInstallActivationRollback": "not-run"
+  },
+  "isolatedQa": {
+    "guestOs": "macOS 15",
+    "architecture": "arm64",
+    "clientVersion": "26.924.22138",
+    "clientBuild": "11645",
+    "status": "not-run",
+    "lightAppearance": "not-tested",
+    "darkAppearance": "not-tested",
+    "autoAppearance": "not-tested",
+    "coldApply": "not-tested",
+    "verify": "not-tested",
+    "pause": "not-tested",
+    "hotReapply": "not-tested",
+    "restore": "not-tested",
+    "failureRollback": "not-tested",
+    "cleanup": "not-tested"
+  },
+  "result": {
+    "semanticStyleEvidencePass": false,
+    "adapterReleaseQualificationPass": false,
+    "managerEndToEndDeferred": true,
+    "diagnostics": [
+      "VM Light/Dark/auto role-to-consumer evidence is required.",
+      "Browser chrome and portal ownership remain unsupported until bounded live evidence exists.",
+      "Apply and release remain fail-closed."
+    ],
+    "pass": false
+  },
+  "limitations": [
+    "This report records only static identity and packaged renderer candidates for the exact 26.924.22138 build 11645 host.",
+    "It does not claim runtime interpretation, runtime apply, lifecycle or release qualification.",
+    "It contains no user-visible copy, account data, conversation data, URL, accessible name or media source."
+  ]
+}

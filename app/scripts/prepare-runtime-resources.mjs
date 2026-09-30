@@ -102,13 +102,23 @@ async function extractReleaseArchive(workspaceRoot, destination, descriptor) {
   await fs.rm(temporary, { recursive: true, force: true });
 }
 
+export function runtimeBuilderArguments(descriptor, builder, destination) {
+  if (descriptor?.source?.kind !== "release-builder") throw new Error(`${descriptor?.adapterId ?? "Adapter"} source kind is invalid`);
+  if (descriptor.source.assemblyMode === "release") return [builder, destination];
+  if (descriptor.source.assemblyMode === "source-runtime") return [builder, "--source-runtime", destination];
+  throw new Error(`${descriptor.adapterId} source assembly mode is invalid`);
+}
+
 async function buildReleaseEngine(workspaceRoot, destination, descriptor) {
   const builder = path.resolve(workspaceRoot, descriptor.source.workspaceModule);
   const manifest = path.resolve(workspaceRoot, descriptor.source.releaseManifest);
   contained(workspaceRoot, builder, "Adapter release builder");
   contained(workspaceRoot, manifest, "Adapter release manifest");
   await fs.access(manifest);
-  await execute(process.execPath, [builder, destination], { cwd: path.dirname(builder), maxBuffer: 8 * 1024 * 1024 });
+  await execute(process.execPath, runtimeBuilderArguments(descriptor, builder, destination), {
+    cwd: path.dirname(builder),
+    maxBuffer: 8 * 1024 * 1024,
+  });
 }
 
 function validateRuntimeBaseline(value, managerVersion, profile) {

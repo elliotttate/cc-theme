@@ -2,17 +2,17 @@
   "kind": "cc-theme.adapter-capability",
   "revision": 2,
   "adapterId": "mac-codex",
-  "adapterVersion": "26.715.71837",
-  "adapterReleaseRevision": 3,
+  "adapterVersion": "26.924.22138",
+  "adapterReleaseRevision": 1,
   "releaseTarget": {
     "os": "macos",
     "arch": "arm64",
-    "assetIdentity": "mac-codex-26.715.71837-r3-macos-arm64"
+    "assetIdentity": "mac-codex-26.924.22138-r1-macos-arm64"
   },
   "displayName": "Mac Codex",
-  "availability": "available",
+  "availability": "experimental",
   "capabilityVersion": "2.0.0",
-  "runtimeApplyAvailable": true,
+  "runtimeApplyAvailable": false,
   "targetTheme": {
     "kind": "skin.theme",
     "schema": "skin-theme.schema.json",
@@ -26,7 +26,7 @@
     "localeCatalog": "theme-editor-locales.json",
     "localeAuthority": "document.documentElement.lang",
     "uiSurfaceCatalogPolicy": "current-evidence-required",
-    "uiSurfaceCatalog": "../compatibility/chatgpt-macos/26.715.71837/ui-surface-catalog.json"
+    "uiSurfaceCatalog": "../compatibility/chatgpt-macos/26.924.22138/ui-surface-catalog.json"
   },
   "interfaces": {
     "compile": "scripts/adapter-capability.mjs",
@@ -38,14 +38,14 @@
     "applyAdmission": "official-signature-plus-current-surface-evidence-plus-live-adapter-verification",
     "surfaceEvidenceIsGate": true,
     "currentEvidence": {
-      "clientVersion": "26.715.71837",
-      "clientBuild": "5702",
-      "surfaceCatalogId": "chatgpt-macos-26.715.71837",
+      "clientVersion": "26.924.22138",
+      "clientBuild": "11645",
+      "surfaceCatalogId": "chatgpt-macos-26.924.22138",
       "surfaceCatalogVersion": 1,
-      "verifiedAt": "2026-07-22"
+      "verifiedAt": null
     }
   },
-  "semanticContractStatus": "blocked-pending-manager-cross-validation",
+  "semanticContractStatus": "experimental-pending-live-surface-qa",
   "sharedCoreFieldDecisions": { "source": "adapter-projection.json", "singleSourceOfTruth": true },
   "targetProfile": {
     "namespace": "mac-codex",

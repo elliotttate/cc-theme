@@ -127,7 +127,7 @@ async function readReleaseJson(root, relativePath) {
   return JSON.parse(bytes.toString("utf8"));
 }
 
-async function assertReleaseIdentity(root, manifest) {
+async function assertReleaseIdentity(root, manifest, { releaseQualification = true } = {}) {
   const versionFile = await validateSourcePath(root, normalizeEntry("VERSION"), "VERSION");
   const { bytes: versionBytes } = await readStableSource(versionFile, "VERSION");
   const adapterVersion = versionBytes.toString("utf8").trim();
@@ -182,6 +182,13 @@ async function assertReleaseIdentity(root, manifest) {
       capability.compatibility?.currentEvidence?.clientVersion !== adapterVersion) {
     throw new Error("Adapter Capability does not match the release or host ShortVersion");
   }
+  if (releaseQualification) {
+    if (capability.availability !== "available" || capability.runtimeApplyAvailable !== true) {
+      throw new Error("The experimental Adapter is not release-qualified");
+    }
+  } else if (capability.availability !== "experimental" || capability.runtimeApplyAvailable !== false) {
+    throw new Error("Adapter source runtime requires an experimental fail-closed Adapter");
+  }
 
   const evidencePath = projectManifest.contracts?.uiEvidenceCatalog;
   if (typeof evidencePath !== "string") throw new Error("Adapter release has no UI Surface evidence path");
@@ -189,13 +196,56 @@ async function assertReleaseIdentity(root, manifest) {
   if (surfaceEvidence.client?.version !== adapterVersion ||
       surfaceEvidence.client?.build !== capability.compatibility.currentEvidence.clientBuild ||
       surfaceEvidence.catalogId !== capability.compatibility.currentEvidence.surfaceCatalogId ||
-      surfaceEvidence.admission?.status !== "verified" || surfaceEvidence.admission?.failClosed !== true) {
+      surfaceEvidence.admission?.failClosed !== true) {
     throw new Error("Adapter release does not have matching fail-closed Surface evidence");
+  }
+  const requiredLiveLandmarks = surfaceEvidence.admission?.requiredLiveLandmarks;
+  if (!Array.isArray(requiredLiveLandmarks) || !requiredLiveLandmarks.length || requiredLiveLandmarks.length > 64 ||
+      new Set(requiredLiveLandmarks).size !== requiredLiveLandmarks.length ||
+      requiredLiveLandmarks.some((landmark) => typeof landmark !== "string" || !/^[a-z][a-z0-9-]{1,79}$/.test(landmark))) {
+    throw new Error("Adapter release Surface evidence has an invalid required live landmark set");
+  }
+  if (releaseQualification) {
+    if (surfaceEvidence.admission.status !== "verified" ||
+        surfaceEvidence.processEvidence?.status !== "verified" ||
+        surfaceEvidence.liveEvidence?.captureResult !== "passed" ||
+        !Array.isArray(surfaceEvidence.liveEvidence?.pendingRouteCoverage) ||
+        surfaceEvidence.liveEvidence.pendingRouteCoverage.length !== 0) {
+      throw new Error("Adapter release does not have matching fail-closed Surface evidence");
+    }
+    for (const landmark of requiredLiveLandmarks) {
+      if (surfaceEvidence.liveEvidence?.landmarks?.[landmark] !== true) {
+        throw new Error(`Adapter release is missing required live landmark ${landmark}`);
+      }
+    }
+  } else if (surfaceEvidence.admission.status !== "experimental") {
+    throw new Error("Adapter source runtime requires an experimental fail-closed Adapter");
+  }
+
+  const reportPath = projectManifest.contracts?.semanticRoleVisualReport;
+  if (typeof reportPath !== "string") throw new Error("Adapter release has no semantic role visual report path");
+  const visualReport = await readReleaseJson(root, reportPath);
+  if (visualReport.kind !== "skin.semantic-role-visual-report" ||
+      visualReport.adapterId !== manifest.adapterId || visualReport.catalogId !== surfaceEvidence.catalogId ||
+      visualReport.client?.version !== adapterVersion ||
+      visualReport.client?.build !== capability.compatibility.currentEvidence.clientBuild ||
+      visualReport.applyAdmission?.surfaceEvidenceIsGate !== true) {
+    throw new Error("Adapter release semantic role visual evidence is not release-qualified");
+  }
+  if (releaseQualification) {
+    if (visualReport.applyAdmission.allowed !== true ||
+        visualReport.result?.semanticStyleEvidencePass !== true ||
+        visualReport.result?.adapterReleaseQualificationPass !== true || visualReport.result?.pass !== true) {
+      throw new Error("Adapter release semantic role visual evidence is not release-qualified");
+    }
+  } else if (visualReport.applyAdmission.allowed !== false ||
+      visualReport.result?.adapterReleaseQualificationPass !== false || visualReport.result?.pass !== false) {
+    throw new Error("Adapter source runtime requires an experimental fail-closed Adapter");
   }
   return { ...expected, artifacts };
 }
 
-export async function loadAdapterReleaseManifest(sourceRoot = projectRoot) {
+export async function loadAdapterReleaseManifest(sourceRoot = projectRoot, { releaseQualification = true } = {}) {
   const root = await trustedSourceRoot(sourceRoot);
   const manifestFile = await validateSourcePath(root, normalizeEntry(manifestRelativePath), manifestRelativePath);
   const { bytes } = await readStableSource(manifestFile, manifestRelativePath);
@@ -216,7 +266,7 @@ export async function loadAdapterReleaseManifest(sourceRoot = projectRoot) {
   if (!manifest.entries.includes(manifestRelativePath) || !manifest.entries.includes("scripts/adapter-release.mjs")) {
     throw new Error("Adapter release manifest must include itself and its fixed builder");
   }
-  const identity = await assertReleaseIdentity(root, manifest);
+  const identity = await assertReleaseIdentity(root, manifest, { releaseQualification });
   return { root, manifest, entries, identity };
 }
 
@@ -268,8 +318,11 @@ export async function assertAdapterReleaseBoundary(destinationRoot, expectedEntr
   return files;
 }
 
-export async function assembleAdapterRelease(destinationRoot, { sourceRoot = projectRoot } = {}) {
-  const { root: source, manifest, entries, identity } = await loadAdapterReleaseManifest(sourceRoot);
+async function assembleAdapterTree(destinationRoot, { sourceRoot, releaseQualification }) {
+  const { root: source, manifest, entries, identity } = await loadAdapterReleaseManifest(
+    sourceRoot,
+    { releaseQualification },
+  );
   const destination = await prepareDestination(destinationRoot, source);
   let totalBytes = 0;
   for (const { entry, segments } of entries) {
@@ -284,6 +337,14 @@ export async function assembleAdapterRelease(destinationRoot, { sourceRoot = pro
     await fs.chmod(output, mode);
   }
   const files = await assertAdapterReleaseBoundary(destination, manifest.entries);
+  return { identity, files, totalBytes };
+}
+
+export async function assembleAdapterRelease(destinationRoot, { sourceRoot = projectRoot } = {}) {
+  const { identity, files, totalBytes } = await assembleAdapterTree(destinationRoot, {
+    sourceRoot,
+    releaseQualification: true,
+  });
   return {
     kind: "mac-codex-adapter.release",
     revision: 1,
@@ -298,13 +359,42 @@ export async function assembleAdapterRelease(destinationRoot, { sourceRoot = pro
   };
 }
 
+export async function assembleAdapterSourceRuntime(destinationRoot, { sourceRoot = projectRoot } = {}) {
+  const { identity, files, totalBytes } = await assembleAdapterTree(destinationRoot, {
+    sourceRoot,
+    releaseQualification: false,
+  });
+  return {
+    kind: "mac-codex-adapter.source-runtime",
+    revision: 1,
+    adapterId: identity.adapterId,
+    adapterVersion: identity.adapterVersion,
+    adapterReleaseRevision: identity.adapterReleaseRevision,
+    os: identity.os,
+    arch: identity.arch,
+    releaseQualified: false,
+    runtimeApplyAvailable: false,
+    files: files.length,
+    bytes: totalBytes,
+  };
+}
+
 if (path.resolve(process.argv[1] || "") === path.resolve(fileURLToPath(import.meta.url))) {
-  const destination = process.argv[2];
+  const [destination, sourceRuntimeDestination, ...rest] = process.argv.slice(2);
   if (destination === "describe") {
+    if (sourceRuntimeDestination || rest.length) throw new Error("Usage: adapter-release.mjs <describe|empty-output-directory|--source-runtime empty-output-directory>");
     const { identity } = await loadAdapterReleaseManifest();
     process.stdout.write(`${JSON.stringify({ kind: "mac-codex-adapter.release-identity", revision: 1, ...identity })}\n`);
+  } else if (destination === "--source-runtime") {
+    if (!sourceRuntimeDestination || rest.length) {
+      throw new Error("Usage: adapter-release.mjs --source-runtime <empty-output-directory>");
+    }
+    const result = await assembleAdapterSourceRuntime(path.resolve(sourceRuntimeDestination));
+    process.stdout.write(`${JSON.stringify(result)}\n`);
   } else {
-    if (!destination) throw new Error("Usage: adapter-release.mjs <describe|empty-output-directory>");
+    if (!destination || sourceRuntimeDestination || rest.length) {
+      throw new Error("Usage: adapter-release.mjs <describe|empty-output-directory|--source-runtime empty-output-directory>");
+    }
     const result = await assembleAdapterRelease(path.resolve(destination));
     process.stdout.write(`${JSON.stringify(result)}\n`);
   }

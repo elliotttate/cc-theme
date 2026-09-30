@@ -236,7 +236,8 @@ for (const marker of ["history-preview-surface", "history-preview-card"]) {
 }
 for (const needle of [
   'const isHistoryJumpButton = (button)', 'label.startsWith("Jump to user message ")',
-  'label.startsWith("跳转到用户消息")', 'document.querySelectorAll(\'[role="tooltip"][data-side="right"]\')',
+  'label.startsWith("跳转到用户消息")',
+  'document.querySelectorAll(\'[data-thread-user-message-navigation-tooltip-preview]\')',
   'parseFloat(style.borderTopLeftRadius) >= 10',
 ]) {
   if (!renderer.includes(needle)) fail(`Missing semantic history preview discovery: ${needle}`);
@@ -256,7 +257,8 @@ if (/\b(width|height|padding|margin|inset|position|transform|border-radius)\s*:/
   fail("History preview paint treatment must not change native Portal or card geometry");
 }
 if (!renderer.includes('"response-waiting-indicator"') ||
-    !renderer.includes('document.querySelectorAll(\'[role="status"][aria-busy="true"]\')') ||
+    !renderer.includes('mainContentViewport?.querySelectorAll(\'[role="status"][aria-busy="true"]\')') ||
+    !renderer.includes('status.closest(\'[data-app-shell-main-content-layout]\')') ||
     !renderer.includes("status.querySelector(':scope > .sr-only')") ||
     !renderer.includes("status.querySelector(':scope > [aria-hidden=\"true\"]')")) {
   fail("Missing semantic discovery for the compact ChatGPT response waiting indicator");
@@ -636,9 +638,8 @@ if (!videoSettingsContentCss.includes("color-mix(in srgb, var(--skin-surface-bas
     !videoSettingsContentCss.includes("scrollbar-color: var(--skin-border-default) transparent")) {
   fail("Settings video mode must reveal the root video across the content column without a boundary shadow");
 }
-const browserPortalCss = css.match(/body > \[data-browser-sidebar-webview-host-root\] \{([\s\S]*?)\n\}/)?.[1] || "";
-if (!browserPortalCss.includes("z-index: 2 !important")) {
-  fail("The native Browser webview portal must paint above the raised app mount");
+if (css.includes("data-browser-sidebar-webview-host-root")) {
+  fail("The disappeared Browser WebView host marker must not survive as current CSS evidence");
 }
 if (!renderer.includes("ownedVideoToggleWrapper.className !== summaryActionWrapper.className") ||
     !renderer.includes("ownedVideoToggle.className !== pinnedSummaryButton.className")) {
@@ -745,18 +746,25 @@ if (projectManifest.client.versionPolicy !== "always-latest" ||
     projectManifest.securityBoundary.blocksByClientVersion !== false ||
     projectManifest.securityBoundary.requiresCurrentSurfaceEvidence !== true ||
     capability.compatibility?.currentEvidence?.clientVersion !== version ||
-    capability.compatibility?.currentEvidence?.clientBuild !== "5702" ||
+    capability.compatibility?.currentEvidence?.clientBuild !== "11645" ||
     capability.compatibility?.currentEvidence?.surfaceCatalogVersion !== 1 ||
+    capability.availability !== "experimental" ||
+    capability.runtimeApplyAvailable !== false ||
     uiEvidenceCatalog.client?.version !== version ||
-    uiEvidenceCatalog.client?.build !== "5702" ||
-    uiEvidenceCatalog.admission?.status !== "verified" ||
+    uiEvidenceCatalog.client?.build !== "11645" ||
+    uiEvidenceCatalog.admission?.status !== "experimental" ||
     uiEvidenceCatalog.admission?.failClosed !== true ||
     uiEvidenceCatalog.admission?.pendingGate !== undefined ||
-    uiEvidenceCatalog.processEvidence?.status !== "verified" ||
-    uiEvidenceCatalog.liveEvidence?.captureResult !== "passed" ||
-    uiEvidenceCatalog.liveEvidence?.pendingRouteCoverage?.length !== 0 ||
+    uiEvidenceCatalog.processEvidence?.status !== "unverified" ||
+    uiEvidenceCatalog.liveEvidence?.captureResult !== "not-run" ||
+    !(uiEvidenceCatalog.liveEvidence?.pendingRouteCoverage?.length > 0) ||
+    uiEvidenceCatalog.admission.requiredBundleMarkers?.["data-browser-sidebar-webview-host-root"] !== undefined ||
+    uiEvidenceCatalog.admission.requiredBundleMarkers?.["data-app-shell-aura-tab-strip"] !== undefined ||
+    !uiEvidenceCatalog.admission.requiredLiveLandmarks?.includes("workspace") ||
+    !uiEvidenceCatalog.admission.requiredLiveLandmarks?.includes("pane") ||
     uiEvidenceCatalog.bundleEvidence.stableSelectorCounts?.["data-settings-panel-slug"] < 1 ||
-    uiEvidenceCatalog.bundleEvidence.stableSelectorCounts?.["data-codex-composer-root"] < 1) {
+    uiEvidenceCatalog.bundleEvidence.stableSelectorCounts?.["data-codex-composer-root"] < 1 ||
+    uiEvidenceCatalog.bundleEvidence.stableSelectorCounts?.["data-app-shell-workspace-layout"] < 1) {
   throw new Error("Always-latest runtime policy or current UI evidence admission is inconsistent");
 }
 NODE

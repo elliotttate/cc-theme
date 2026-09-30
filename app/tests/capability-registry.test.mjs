@@ -15,7 +15,7 @@ test("capability discovery returns the active registered Adapter-owned capabilit
   assert.deepEqual(
     capabilities.map(({ availability, compileAvailable, runtimeApplyAvailable }) => ({ availability, compileAvailable, runtimeApplyAvailable })),
     [
-      { availability: "available", compileAvailable: true, runtimeApplyAvailable: true },
+      { availability: "experimental", compileAvailable: true, runtimeApplyAvailable: false },
       { availability: "available", compileAvailable: true, runtimeApplyAvailable: true },
       { availability: "available", compileAvailable: true, runtimeApplyAvailable: true },
     ],

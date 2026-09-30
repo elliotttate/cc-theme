@@ -70,7 +70,7 @@ assert(catalog.nativeRoles.some((role) => role.id === "settings-switch"));
 assert(catalog.nativeRoles.some((role) => role.id === "browser-webview"));
 assert.deepEqual(catalog.roleFamilies.find((family) => family.id === "overlay")?.variants,
   ["dialog", "menu", "listbox", "tooltip", "status", "alert"]);
-assert(renderer.includes('overlay.setAttribute("data-skin-overlay-kind", overlay.getAttribute("role"))'));
+assert(renderer.includes('overlay.setAttribute("data-skin-overlay-kind", "bounded-host-surface")'));
 assert(renderer.includes('node.removeAttribute("data-skin-overlay-kind")'));
 assert(!JSON.stringify(catalog).includes("querySelector"));
 assert(!JSON.stringify(catalog).includes("app-shell-left-panel"));

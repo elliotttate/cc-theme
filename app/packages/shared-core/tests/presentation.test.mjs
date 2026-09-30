@@ -76,7 +76,7 @@ test("immersive-scene-v1 reaches every target only when each Adapter declares co
   const compiled = await compileThemeFamily(theme, context, { registry });
   for (const [adapterId, target] of Object.entries(compiled.themes)) {
     assert.equal(target.presentation.profileId, "immersive-scene-v1", adapterId);
-    assert.equal(compiled.applyAvailability[adapterId].allowed, true, adapterId);
+    assert.equal(compiled.applyAvailability[adapterId].allowed, adapterId !== "mac-codex", adapterId);
     assert.ok(compiled.diagnostics[adapterId].some((entry) => entry.code === "immersive-scene-consumer-exact"), adapterId);
   }
   assert.equal(normalizeCodexSkin(compiled.themes["mac-codex"]).presentation.profileId, "immersive-scene-v1");
@@ -193,7 +193,11 @@ test("current mac-codex capability publishes complete immersive-scene semantics 
   assert.doesNotThrow(() => validatePresentationBoundaries(capability.presentationBoundaries));
 
   const compilation = await compileThemeFamily(theme, context, { targetAdapterIds: ["mac-codex"] });
-  assert.equal(compilation.applyAvailability["mac-codex"].allowed, true);
+  assert.equal(compilation.applyAvailability["mac-codex"].allowed, false);
+  assert.equal(
+    compilation.diagnostics["mac-codex"].some(({ code }) => code === "adapter-runtime-apply-unavailable"),
+    true,
+  );
   const diagnostics = compilation.diagnostics["mac-codex"].filter((entry) => entry.field.startsWith("presentation."));
   assert.equal(diagnostics.length, 19);
   assert.equal(diagnostics.filter((entry) => entry.decision === "exact").length, 15);

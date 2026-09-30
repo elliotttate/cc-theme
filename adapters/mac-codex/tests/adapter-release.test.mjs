@@ -1,29 +1,92 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 
 import {
   assembleAdapterRelease,
+  assembleAdapterSourceRuntime,
   assertAdapterReleaseBoundary,
   loadAdapterReleaseManifest,
 } from "../scripts/adapter-release.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const execFileAsync = promisify(execFile);
 const temporary = await fs.mkdtemp(path.join(os.tmpdir(), "mac-codex-adapter-release-"));
+const releaseManifest = JSON.parse(
+  await fs.readFile(path.join(root, "contracts/adapter-release-manifest.json"), "utf8"),
+);
 
 try {
-  const releaseSource = root;
+  await assert.rejects(
+    loadAdapterReleaseManifest(root),
+    /experimental Adapter is not release-qualified/,
+    "Stage 1 static evidence must not assemble a release",
+  );
+
+  const sourceRuntimeOutput = path.join(temporary, "source-runtime-output");
+  const sourceRuntime = await assembleAdapterSourceRuntime(sourceRuntimeOutput, { sourceRoot: root });
+  assert.equal(sourceRuntime.kind, "mac-codex-adapter.source-runtime");
+  assert.equal(sourceRuntime.releaseQualified, false);
+  assert.equal(sourceRuntime.runtimeApplyAvailable, false);
+  assert.deepEqual((await assertAdapterReleaseBoundary(sourceRuntimeOutput, releaseManifest.entries)).sort(),
+    [...releaseManifest.entries].sort());
+  const cliSourceRuntimeOutput = path.join(temporary, "cli-source-runtime-output");
+  const { stdout: sourceRuntimeStdout } = await execFileAsync(process.execPath, [
+    path.join(root, "scripts/adapter-release.mjs"),
+    "--source-runtime",
+    cliSourceRuntimeOutput,
+  ]);
+  assert.equal(JSON.parse(sourceRuntimeStdout).kind, "mac-codex-adapter.source-runtime");
+  assert.deepEqual((await assertAdapterReleaseBoundary(cliSourceRuntimeOutput, releaseManifest.entries)).sort(),
+    [...releaseManifest.entries].sort());
+
+  const releaseSource = path.join(temporary, "qualified-source-fixture");
+  await fs.cp(root, releaseSource, { recursive: true });
+  await fs.rm(path.join(releaseSource, "release"), { recursive: true, force: true });
+  const qualifiedCapabilityPath = path.join(releaseSource, "contracts/adapter-capability.json");
+  const qualifiedCapability = JSON.parse(await fs.readFile(qualifiedCapabilityPath, "utf8"));
+  qualifiedCapability.availability = "available";
+  qualifiedCapability.runtimeApplyAvailable = true;
+  await fs.writeFile(qualifiedCapabilityPath, `${JSON.stringify(qualifiedCapability)}\n`);
+  const qualifiedCatalogPath = path.join(
+    releaseSource, "compatibility/chatgpt-macos/26.924.22138/ui-surface-catalog.json",
+  );
+  const qualifiedCatalog = JSON.parse(await fs.readFile(qualifiedCatalogPath, "utf8"));
+  qualifiedCatalog.admission.status = "verified";
+  qualifiedCatalog.processEvidence.status = "verified";
+  qualifiedCatalog.liveEvidence.captureResult = "passed";
+  qualifiedCatalog.liveEvidence.pendingRouteCoverage = [];
+  qualifiedCatalog.liveEvidence.landmarks = Object.fromEntries(
+    qualifiedCatalog.admission.requiredLiveLandmarks.map((landmark) => [landmark, true]),
+  );
+  await fs.writeFile(qualifiedCatalogPath, `${JSON.stringify(qualifiedCatalog)}\n`);
+  const qualifiedReportPath = path.join(
+    releaseSource, "compatibility/chatgpt-macos/26.924.22138/semantic-role-visual-report.json",
+  );
+  const qualifiedReport = JSON.parse(await fs.readFile(qualifiedReportPath, "utf8"));
+  qualifiedReport.applyAdmission.allowed = true;
+  qualifiedReport.applyAdmission.diagnostics = [];
+  qualifiedReport.result.semanticStyleEvidencePass = true;
+  qualifiedReport.result.adapterReleaseQualificationPass = true;
+  qualifiedReport.result.pass = true;
+  await fs.writeFile(qualifiedReportPath, `${JSON.stringify(qualifiedReport)}\n`);
 
   const { manifest, identity } = await loadAdapterReleaseManifest(releaseSource);
+  await assert.rejects(
+    assembleAdapterSourceRuntime(path.join(temporary, "qualified-source-runtime"), { sourceRoot: releaseSource }),
+    /source runtime requires an experimental fail-closed Adapter/,
+  );
   const adapterVersion = (await fs.readFile(path.join(releaseSource, "VERSION"), "utf8")).trim();
-  const expectedIdentity = `mac-codex-${adapterVersion}-r3-macos-arm64`;
+  const expectedIdentity = `mac-codex-${adapterVersion}-r1-macos-arm64`;
   assert.equal(manifest.kind, "mac-codex-adapter.release-manifest");
   assert.equal(manifest.revision, 1, "release-manifest schema revision remains independent");
   assert.equal(manifest.adapterId, "mac-codex");
   assert.equal(manifest.adapterVersion, adapterVersion);
-  assert.equal(manifest.adapterReleaseRevision, 3);
+  assert.equal(manifest.adapterReleaseRevision, 1);
   assert(Number.isSafeInteger(manifest.adapterReleaseRevision) && manifest.adapterReleaseRevision > 0);
   assert.equal(identity.assetIdentity, expectedIdentity);
   assert.deepEqual(identity.artifacts, {
@@ -40,12 +103,22 @@ try {
   assert(manifest.entries.every((entry) => !/(^|\/)(?:docs|skills|tests|fixtures|presets|themes|theme-sources|release)(\/|$)/.test(entry)));
   assert(manifest.entries.every((entry) => !/\.(?:cctheme|gif|jpe?g|mov|mp4|png|webm|webp)$/i.test(entry)));
 
+  const missingLandmarkSource = path.join(temporary, "missing-live-landmark-source");
+  await fs.cp(releaseSource, missingLandmarkSource, { recursive: true });
+  const missingLandmarkCatalogPath = path.join(
+    missingLandmarkSource, "compatibility/chatgpt-macos/26.924.22138/ui-surface-catalog.json",
+  );
+  const missingLandmarkCatalog = JSON.parse(await fs.readFile(missingLandmarkCatalogPath, "utf8"));
+  missingLandmarkCatalog.liveEvidence.landmarks.pane = false;
+  await fs.writeFile(missingLandmarkCatalogPath, `${JSON.stringify(missingLandmarkCatalog)}\n`);
+  await assert.rejects(loadAdapterReleaseManifest(missingLandmarkSource), /required live landmark pane/);
+
   const output = path.join(temporary, "output");
   const result = await assembleAdapterRelease(output, { sourceRoot: releaseSource });
   assert.equal(result.kind, "mac-codex-adapter.release");
   assert.equal(result.adapterId, "mac-codex");
   assert.equal(result.adapterVersion, adapterVersion);
-  assert.equal(result.adapterReleaseRevision, 3);
+  assert.equal(result.adapterReleaseRevision, 1);
   assert.equal(result.os, "macos");
   assert.equal(result.arch, "arm64");
   assert.equal(result.assetIdentity, expectedIdentity);
