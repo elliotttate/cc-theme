@@ -392,7 +392,7 @@ mod tests {
             .iter()
             .map(|item| (item.adapter_id.as_str(), item))
             .collect::<std::collections::BTreeMap<_, _>>();
-        assert!(by_id["mac-codex"].runtime_apply_available);
+        assert!(!by_id["mac-codex"].runtime_apply_available);
         assert!(by_id["mac-doubao"].runtime_apply_available);
         assert!(by_id["mac-workbuddy"].runtime_apply_available);
         assert_eq!(by_id["mac-workbuddy"].catalog_version.as_deref(), Some("2"));
