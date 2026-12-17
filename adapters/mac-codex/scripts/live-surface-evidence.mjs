@@ -69,7 +69,7 @@ export function normalizeSurfaceEvidence(raw) {
   });
   const landmarkSource = source.landmarks && typeof source.landmarks === "object" ? source.landmarks : {};
   const landmarks = {};
-  for (const key of ["shell", "sidebar", "main", "composer", "settings", "overlay", "themeOwnedRoot"]) landmarks[key] = Boolean(landmarkSource[key]);
+  for (const key of ["shell", "workspace", "page", "header", "pane", "tabs", "sidebar", "main", "composer", "settings", "overlay", "themeOwnedRoot"]) landmarks[key] = Boolean(landmarkSource[key]);
   return {
     kind: LIVE_SURFACE_EVIDENCE_KIND,
     revision: LIVE_SURFACE_EVIDENCE_REVISION,
@@ -165,10 +165,15 @@ export function buildSurfaceEvidenceExpression() {
         hidden: document.hidden, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       },
       landmarks: {
-        shell: Boolean(document.querySelector('main.main-surface')),
-        sidebar: Boolean(document.querySelector('aside.app-shell-left-panel')),
+        shell: Boolean(document.querySelector('main.main-surface, [data-app-shell-frame]')),
+        workspace: Boolean(document.querySelector('[data-app-shell-workspace-layout]')),
+        page: Boolean(document.querySelector('[data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]')),
+        header: Boolean(document.querySelector('[data-app-shell-page-header]')),
+        pane: Boolean(document.querySelector('[data-app-shell-pane-frame], [data-app-shell-main-pane]')),
+        tabs: Boolean(document.querySelector('[data-app-shell-unified-tab-strip], [data-app-shell-tab-row]')),
+        sidebar: Boolean(document.querySelector('aside.app-shell-left-panel, [data-app-shell-responsive-sidebar]')),
         main: Boolean(document.querySelector('[role="main"]')),
-        composer: Boolean(document.querySelector('.composer-surface-chrome')),
+        composer: Boolean(document.querySelector('.composer-surface-chrome, [data-codex-composer-root]')),
         settings: Boolean(document.querySelector('[data-settings-panel-slug],[data-skin-role="settings-shell"]')),
         overlay: Boolean(document.querySelector('dialog,[role="dialog"],[role="menu"],[role="listbox"],[data-radix-popper-content-wrapper]')),
         themeOwnedRoot: Boolean(document.documentElement.classList.contains('cc-theme')),
