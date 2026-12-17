@@ -599,7 +599,7 @@
     // Background luminance of main surfaces
     const samples = [
       body,
-      document.querySelector('[data-app-shell-main-content-layout]')?.closest("main"),
+      document.querySelector(':is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport])')?.closest("main"),
       document.querySelector("main.main-surface"),
       document.querySelector(".app-shell-left-panel"),
     ].filter(Boolean);
@@ -2056,8 +2056,8 @@
       anchor?.closest('[data-skin-role="settings-sidebar"]');
     const shell = sidebar?.parentElement;
     return shell ? [...shell.children].find((child) => child !== sidebar &&
-      (child.matches?.(".main-surface, [data-app-shell-main-content-layout]") ||
-        child.querySelector?.(".main-surface, [data-app-shell-main-content-layout]"))) || null : null;
+      (child.matches?.(".main-surface, :is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport])") ||
+        child.querySelector?.(".main-surface, :is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport])"))) || null : null;
   };
 
   const NATIVE_NAV_STATE_ATTRIBUTES = [
@@ -3011,7 +3011,7 @@
     // Codex 26.715 introduced stable main-content data attributes while
     // retaining the older `main-surface` class. Prefer the structural
     // contract and keep the class as a compatibility fallback.
-    const mainContentViewport = document.querySelector('[data-app-shell-main-content-layout]');
+    const mainContentViewport = document.querySelector(':is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport])');
     const shellMain = mainContentViewport?.closest("main") ||
       document.querySelector("main.main-surface") || document.querySelector("main");
     const homeIndicator = document.querySelector('[data-testid="home-icon"]');
@@ -3052,11 +3052,11 @@
         if (node.getAttribute("data-skin-marker") !== VERSION) node.setAttribute("data-skin-marker", VERSION);
       };
       for (const node of document.querySelectorAll("[data-app-shell-workspace-layout]")) hostMark(node, "workspace");
-      for (const node of document.querySelectorAll("[data-app-shell-main-content-layout]")) hostMark(node, "page");
+      for (const node of document.querySelectorAll(":is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport])")) hostMark(node, "page");
       for (const node of document.querySelectorAll("[data-app-shell-page-header]")) hostMark(node, "header");
-      for (const node of document.querySelectorAll("[data-app-shell-pane-frame]")) hostMark(node, "pane");
+      for (const node of document.querySelectorAll("[data-app-shell-pane-frame], [data-app-shell-main-pane]")) hostMark(node, "pane");
       for (const node of document.querySelectorAll("[data-app-shell-responsive-sidebar]")) hostMark(node, "sidebar");
-      for (const node of document.querySelectorAll("[data-app-shell-unified-tab-strip]")) hostMark(node, "unified-tab-strip");
+      for (const node of document.querySelectorAll("[data-app-shell-unified-tab-strip], [data-app-shell-tab-row]")) hostMark(node, "unified-tab-strip");
       for (const node of document.querySelectorAll("[data-app-shell-tab-controller]")) hostMark(node, "unified-tab");
       for (const node of document.querySelectorAll("[data-codex-composer-root]")) hostMark(node, "composer");
       for (const node of document.querySelectorAll("[data-sonner-toaster]")) hostMark(node, "toast-region");
@@ -3415,7 +3415,7 @@
         const navRect = settingsNav.getBoundingClientRect();
         let settingsSidebar = settingsItem?.closest(".app-shell-left-panel") || null;
         let settingsRoot = settingsSidebar?.parentElement || null;
-        const settingsMainSelector = '[data-app-shell-main-content-layout], .main-surface';
+        const settingsMainSelector = ':is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]), .main-surface';
         let contentBranch = settingsRoot ? [...settingsRoot.children].find((child) =>
           child !== settingsSidebar && child.querySelector?.(settingsMainSelector)) || null : null;
         let settingsContent = contentBranch?.querySelector(settingsMainSelector) || null;
@@ -3668,7 +3668,7 @@
   );
   const isResponseWaitingSignal = (status) => status instanceof Element &&
     status.matches('[role="status"][aria-busy="true"]') &&
-    Boolean(status.closest('[data-app-shell-main-content-layout]')) &&
+    Boolean(status.closest(':is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport])')) &&
     Boolean(status.querySelector(':scope > .sr-only')) &&
     Boolean(status.querySelector(':scope > [aria-hidden="true"]'));
   const containsResponseWaitingSignal = (node) => {
