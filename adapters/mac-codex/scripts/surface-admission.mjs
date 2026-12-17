@@ -93,6 +93,13 @@ export function evaluateSurfaceAdmissionFacts(facts, catalog, { compatibilityAtt
   if (facts.asarSha256 !== catalog?.bundleEvidence?.asarSha256) {
     deny("surface-evidence-asar-mismatch", "bundleEvidence.asarSha256", "The packaged renderer does not match the verified current Surface evidence.");
   }
+  const expectedWebview = catalog?.bundleEvidence?.webviewAsarSha256;
+  if (expectedWebview !== undefined || facts.webviewAsarSha256 !== undefined) {
+    if (typeof expectedWebview !== "string" || !/^[a-f0-9]{64}$/.test(expectedWebview) ||
+        expectedWebview !== facts.webviewAsarSha256) {
+      deny("surface-evidence-webview-mismatch", "bundleEvidence.webviewAsarSha256", "The separate webview archive is missing, unexpected or has changed.");
+    }
+  }
   if (compatibilityAttempt) diagnostics.push(warning(
     "older-adapter-compatibility-disabled",
     "client.version",
@@ -145,6 +152,7 @@ export function evaluateSurfaceAdmissionFacts(facts, catalog, { compatibilityAtt
       chromium: facts.chromium ?? null,
       teamId: facts.teamId ?? null,
       asarSha256: facts.asarSha256 ?? null,
+      webviewAsarSha256: facts.webviewAsarSha256 ?? null,
     },
     catalog: {
       id: catalog?.catalogId ?? null,
@@ -175,10 +183,10 @@ async function signingTeamId(appPath) {
 
 async function hashAndCountMarkers(file, markers) {
   const stat = await fsp.lstat(file);
-  if (!stat.isFile() || stat.isSymbolicLink()) throw new Error("The packaged renderer must be a regular app.asar file");
+  if (!stat.isFile() || stat.isSymbolicLink()) throw new Error("The packaged renderer must be a regular archive file");
   const hash = crypto.createHash("sha256");
   const counts = Object.fromEntries(markers.map((marker) => [marker, 0]));
-  const maximumMarkerBytes = Math.max(...markers.map((marker) => Buffer.byteLength(marker)));
+  const maximumMarkerBytes = Math.max(1, ...markers.map((marker) => Buffer.byteLength(marker)));
   let tail = Buffer.alloc(0);
   for await (const chunk of fs.createReadStream(file, { highWaterMark: 1024 * 1024 })) {
     hash.update(chunk);
@@ -194,6 +202,18 @@ async function hashAndCountMarkers(file, markers) {
     tail = scan.subarray(Math.max(0, scan.length - maximumMarkerBytes + 1));
   }
   return { asarSha256: hash.digest("hex"), markerCounts: counts };
+}
+
+export async function inspectRendererArchives(resources, markers) {
+  const webview = path.join(resources, "webview.asar");
+  const split = await fsp.lstat(webview).then(() => true, (error) => {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  });
+  const app = await hashAndCountMarkers(path.join(resources, "app.asar"), split ? [] : markers);
+  if (!split) return app;
+  const renderer = await hashAndCountMarkers(webview, markers);
+  return { asarSha256: app.asarSha256, webviewAsarSha256: renderer.asarSha256, markerCounts: renderer.markerCounts };
 }
 
 export async function inspectInstalledSurface(appPath, catalogRoot = DEFAULT_CATALOG_ROOT, { compatibilityAttempt = false } = {}) {
@@ -243,7 +263,7 @@ export async function inspectInstalledSurface(appPath, catalogRoot = DEFAULT_CAT
     throw error;
   }
   const requiredMarkers = Object.keys(requiredCatalogMarkers(catalog));
-  const renderer = await hashAndCountMarkers(path.join(appPath, "Contents", "Resources", "app.asar"), requiredMarkers);
+  const renderer = await inspectRendererArchives(path.join(appPath, "Contents", "Resources"), requiredMarkers);
   return evaluateSurfaceAdmissionFacts(
     { bundleId, version, build, chromium, teamId, ...renderer },
     catalog,
