@@ -1,0 +1,122 @@
+{
+  "kind": "skin.ui-surface-catalog",
+  "schemaVersion": "1.0.0",
+  "catalogId": "chatgpt-macos-26.1212.32238",
+  "client": {
+    "product": "ChatGPT",
+    "bundleId": "com.openai.codex",
+    "platform": "macOS",
+    "version": "26.1212.32238",
+    "build": "41890",
+    "chromium": "159.0.8154.59",
+    "capturedAt": "2026-12-16",
+    "captureScope": "Static bundle inspection only"
+  },
+  "admission": {
+    "status": "experimental",
+    "policy": "current-host-evidence-required",
+    "failClosed": true,
+    "requiredBundleMarkers": {
+      "data-codex-composer-root": 1,
+      "data-home-ambient-suggestions": 1,
+      "data-oai-writing-block-surface": 1,
+      "data-settings-panel-slug": 1,
+      "data-app-shell-focus-area": 1,
+      "data-app-shell-workspace-layout": 1,
+      "data-app-shell-workspace-row": 1,
+      "data-app-shell-pane-content-viewport": 1,
+      "data-app-shell-responsive-sidebar": 1,
+      "data-app-shell-page-header": 1,
+      "data-app-shell-main-pane": 1,
+      "data-app-shell-frame": 1,
+      "data-app-shell-tab-row": 1,
+      "data-app-shell-main-surface": 1,
+      "data-app-shell-surface-backing": 1
+    },
+    "requiredLiveLandmarks": [
+      "shell",
+      "workspace",
+      "page",
+      "header",
+      "pane",
+      "sidebar",
+      "tabs",
+      "composer"
+    ]
+  },
+  "bundleEvidence": {
+    "application": "ChatGPT.app",
+    "bundleTeamId": "2DC432GLL2",
+    "executableSha256": "572fd016916c5b8ddd25565f89e02430649b8f1dc8be55b11e4bc0fd9a2c19ba",
+    "asarSha256": "2039e630e0478e900e0a8ae00306ef03118d775a2092292279ca840ebbe6f8ca",
+    "webviewAsarSha256": "235a93bc547bab5673e3a369c3ddf5c8d88f3e2315e4e980a76c7419edcd8eae",
+    "stableSelectorCounts": {
+      "data-codex-composer-root": 29,
+      "data-home-ambient-suggestions": 1,
+      "data-oai-writing-block-surface": 37,
+      "data-settings-panel-slug": 5,
+      "data-app-shell-focus-area": 56,
+      "data-app-shell-workspace-layout": 36,
+      "data-app-shell-workspace-row": 5,
+      "data-app-shell-pane-content-viewport": 23,
+      "data-app-shell-responsive-sidebar": 55,
+      "data-app-shell-page-header": 3,
+      "data-app-shell-main-pane": 75,
+      "data-app-shell-frame": 200,
+      "data-app-shell-tab-row": 8,
+      "data-app-shell-main-surface": 68,
+      "data-app-shell-surface-backing": 5
+    }
+  },
+  "processEvidence": {
+    "bundleProcessIdentity": "com.openai.codex",
+    "listenerTransport": "loopback-cdp",
+    "listenerOwnership": "trusted-current-process-tree-required",
+    "status": "unverified",
+    "isolation": "pending",
+    "hostProcessUnaffected": null
+  },
+  "liveEvidence": {
+    "privacyProfile": "structural-only-v1",
+    "captureResult": "not-run",
+    "rendererHidden": null,
+    "reducedMotion": null,
+    "landmarks": {
+      "shell": false,
+      "workspace": false,
+      "page": false,
+      "header": false,
+      "pane": false,
+      "sidebar": false,
+      "tabs": false,
+      "composer": false
+    },
+    "nodesConsidered": 0,
+    "nodesCaptured": 0,
+    "truncated": false,
+    "routeCoverage": [],
+    "pendingRouteCoverage": [
+      "home",
+      "projects",
+      "conversation",
+      "composer",
+      "toast",
+      "terminal",
+      "editor",
+      "review",
+      "browser-chrome",
+      "settings"
+    ],
+    "excluded": [
+      "innerText",
+      "textContent",
+      "input values",
+      "accessible names",
+      "URL",
+      "query",
+      "hash",
+      "link targets",
+      "media sources"
+    ]
+  }
+}
