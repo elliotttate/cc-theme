@@ -555,8 +555,8 @@ async function listAppTargets(port) {
 async function probeSession(session) {
   return session.evaluate(`(() => {
     const markers = {
-      shell: Boolean(document.querySelector('[data-app-shell-main-content-layout], main.main-surface')),
-      sidebar: Boolean(document.querySelector('.app-shell-left-panel')),
+      shell: Boolean(document.querySelector(':is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]), main.main-surface')),
+      sidebar: Boolean(document.querySelector('.app-shell-left-panel, [data-app-shell-responsive-sidebar]')),
       composer: Boolean(document.querySelector('[data-codex-composer-root], .composer-surface-chrome')),
       main: Boolean(document.querySelector('[role="main"]')),
       settings: Boolean(document.querySelector('[data-skin-role="settings-shell"], [data-settings-panel-slug]')),
@@ -1243,8 +1243,8 @@ async function verifySession(session) {
     );
     const semanticComposerNode = document.querySelector('[data-skin-role="composer"]');
     const semanticSettingsNode = document.querySelector('[data-skin-role="settings-shell"]');
-    const nativeMainNode = document.querySelector('[data-app-shell-main-content-layout], main.main-surface');
-    const nativeSidebarNode = document.querySelector('.app-shell-left-panel');
+    const nativeMainNode = document.querySelector(':is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]), main.main-surface');
+    const nativeSidebarNode = document.querySelector('.app-shell-left-panel, [data-app-shell-responsive-sidebar]');
     const nativeComposerNode = document.querySelector('.composer-surface-chrome');
     const runtimeLandmarks = {
       main: { native: Boolean(nativeMainNode), owned: Boolean(semanticMainNode), visible: visibleElement(nativeMainNode) },
@@ -1257,20 +1257,20 @@ async function verifySession(session) {
       : runtimeLandmarks.main.owned && runtimeLandmarks.sidebar.owned && runtimeLandmarks.composer.owned &&
         runtimeLandmarks.main.visible && runtimeLandmarks.sidebar.visible && runtimeLandmarks.composer.visible;
     const headingCandidates = visibleElements(
-      '[data-app-shell-main-content-layout] h1, [data-app-shell-main-content-layout] h2, ' +
-      '[data-app-shell-main-content-layout] h3, [data-app-shell-main-content-layout] [role="heading"], ' +
+      ':is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]) h1, :is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]) h2, ' +
+      ':is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]) h3, :is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]) [role="heading"], ' +
       'main.main-surface h1, main.main-surface h2, main.main-surface h3, ' +
       'main.main-surface [role="heading"], [data-skin-role="home-heading"]'
     );
     const bodyCandidates = visibleElements(
-      '[data-app-shell-main-content-layout] p, [data-app-shell-main-content-layout] article, ' +
-      '[data-app-shell-main-content-layout] [role="article"], [data-message-author-role], ' +
+      ':is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]) p, :is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]) article, ' +
+      ':is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]) [role="article"], [data-message-author-role], ' +
       'main.main-surface p, main.main-surface article, main.main-surface [role="article"]'
     );
     const displayFontCandidates = visibleElements('[data-skin-role="home-heading"]');
     const mutedCandidates = visibleElements(
-      '[data-app-shell-main-content-layout] small, [data-app-shell-main-content-layout] [class*="muted"], ' +
-      '[data-app-shell-main-content-layout] [class*="description"], ' +
+      ':is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]) small, :is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]) [class*="muted"], ' +
+      ':is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]) [class*="description"], ' +
       '.app-shell-left-panel small, .app-shell-left-panel [class*="muted"], ' +
       '.app-shell-left-panel [class*="description"], [data-skin-role="home-suggestion-label"]'
     );
@@ -1663,8 +1663,8 @@ export function earlyPayloadFor(payload, revision) {
     const install = () => {
       if (window[generationKey] !== generation) { stop(); return true; }
       if (!document.documentElement) return false;
-      const shell = document.querySelector('[data-app-shell-main-content-layout], main.main-surface');
-      const sidebar = document.querySelector('.app-shell-left-panel');
+      const shell = document.querySelector(':is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]), main.main-surface');
+      const sidebar = document.querySelector('.app-shell-left-panel, [data-app-shell-responsive-sidebar]');
       if (!shell || !sidebar) return false;
       stop();
       ${payload};
