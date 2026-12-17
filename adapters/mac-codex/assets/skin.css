@@ -1555,6 +1555,9 @@ html.cc-theme[data-skin-theme-bridge] body > [data-skin-app-mount] > div {
 /* Codex 26.715 moved the route viewport behind stable app-shell attributes.
    These are structural/fade layers rather than reading surfaces, so they must
    not restore the native opaque white/black canvas above theme media. */
+html.cc-theme[data-skin-theme-bridge] [data-app-shell-pane-content-viewport],
+html.cc-theme[data-skin-theme-bridge] [data-app-shell-main-surface="default"],
+html.cc-theme[data-skin-theme-bridge] [data-app-shell-surface-backing],
 html.cc-theme[data-skin-theme-bridge] [data-app-shell-main-content-layout],
 html.cc-theme[data-skin-theme-bridge] [data-app-shell-main-content-layout] > .app-shell-main-content-frame,
 html.cc-theme[data-skin-theme-bridge] [data-skin-role="main-content"] {
@@ -1710,7 +1713,7 @@ html.cc-theme[data-skin-theme-bridge] main.main-surface:not(.skin-home-shell) [r
 /* Shared Core `textStrong` is the paint role for display headings. Keep this
    semantic mapping on the current structural viewport and the retained class
    fallback; it changes only color and never the host's typography geometry. */
-html.cc-theme[data-skin-theme-bridge] [data-app-shell-main-content-layout] :where(h1, h2, h3, [role="heading"]),
+html.cc-theme[data-skin-theme-bridge] :is([data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]) :where(h1, h2, h3, [role="heading"]),
 html.cc-theme[data-skin-theme-bridge] main.main-surface :where(h1, h2, h3, [role="heading"]) {
   color: var(--skin-text-strong) !important;
 }
@@ -1813,7 +1816,7 @@ html.cc-theme[data-skin-presentation="immersive-scene-v1"] .app-shell-left-panel
   box-shadow: inset -1px 0 rgba(255, 240, 202, .05), 12px 0 32px rgba(0, 0, 0, .34) !important;
 }
 
-html.cc-theme[data-skin-presentation="immersive-scene-v1"] :is(main.main-surface, [data-app-shell-main-content-layout]) {
+html.cc-theme[data-skin-presentation="immersive-scene-v1"] :is(main.main-surface, [data-app-shell-main-content-layout], [data-app-shell-pane-content-viewport]) {
   background: linear-gradient(90deg,
     color-mix(in srgb, var(--skin-main-scrim-start) var(--scene-surface-opacity), transparent),
     color-mix(in srgb, var(--skin-main-scrim-mid) var(--scene-surface-opacity), transparent) 56%,
